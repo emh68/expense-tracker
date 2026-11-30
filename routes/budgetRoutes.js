@@ -7,15 +7,31 @@ import {
   updateBudget,
 } from "../controllers/budgetController.js";
 import requireAuth from "../middleware/requireAuth.js";
+import {
+  validateBudgetCreate,
+  validateBudgetMonth,
+  validateBudgetId,
+  validateBudgetUpdate,
+} from "../middleware/validation/budget.js";
+import { validateCategoryReference } from "../middleware/validation/categoryReference.js";
 
 const router = Router();
 
-router.post("/budgets", requireAuth, createBudget);
-router.get("/budgets", requireAuth, getBudgets);
-router.get("/budgets/:budgetId", requireAuth, getOneBudget);
+router.post(
+  "/budgets",
+  requireAuth,
+  validateBudgetCreate,
+  validateCategoryReference,
+  createBudget,
+);
+router.get("/budgets", requireAuth, validateBudgetMonth, getBudgets);
+router.get("/budgets/:budgetId", requireAuth, validateBudgetId, getOneBudget);
 router.patch(
   "/budgets/:budgetId",
   requireAuth,
+  validateBudgetId,
+  validateBudgetUpdate,
+  validateCategoryReference,
   /*
     #swagger.parameters['body'] = {
       in: 'body',
@@ -28,6 +44,11 @@ router.patch(
   */
   updateBudget,
 );
-router.delete("/budgets/:budgetId", requireAuth, deleteBudget);
+router.delete(
+  "/budgets/:budgetId",
+  requireAuth,
+  validateBudgetId,
+  deleteBudget,
+);
 
 export default router;
