@@ -16,28 +16,60 @@
         <h1>Transactions</h1>
         <p>View and manage your expenses.</p>
         <h2>Add Expense</h2>
-        <form class="expenseForm">
+        <form class="expense-form">
           <label for="expenseDate">Date</label>
-          <input type="date" id="expenseDate" />
+          <input
+            type="date"
+            id="expenseDate"
+            name="date"
+            required
+            aria-describedby="dateError"
+          />
+          <p id="dateError" class="input-error"></p>
           <label for="categoryId">Category</label>
-          <select name="category" id="categoryId">
-            <option value="general">Select Category</option>
+          <select
+            name="category"
+            id="categoryId"
+            required
+            aria-describedby="categoryError"
+          >
+            <option value="">Select Category</option>
             <option value="groceries">Groceries</option>
             <option value="dining">Dining</option>
             <option value="transportation">Transportation</option>
-            <option value="utilities">Utilites</option>
+            <option value="utilities">Utilities</option>
             <option value="shopping">Shopping</option>
             <option value="entertainment">Entertainment</option>
             <option value="health">Health</option>
             <option value="other">Other</option>
           </select>
+          <p id="categoryError" class="input-error"></p>
           <label for="expenseAmount">Amount</label>
-          <input type="number" name="amount" id="expenseAmount" />
+          <div class="amount-entered">
+            <span>$</span>
+            <input
+              type="number"
+              name="amount"
+              id="expenseAmount"
+              min="0.01"
+              step="0.01"
+              required
+              aria-describedby="amountError"
+            />
+          </div>
+          <p id="amountError" class="input-error"></p>
           <label for="merchant">Store/Location</label>
-          <input type="text" id="merchant" />
+          <input
+            type="text"
+            id="merchant"
+            name="merchant"
+            required
+            aria-describedby="merchantError"
+          />
+          <p id="merchantError" class="input-error"></p>
           <label for="notes">Notes</label>
           <textarea name="notes" id="notes"></textarea>
-          <button type="submit" class="submitExpense">Add Expense</button>
+          <button type="submit" class="submit-expense">Add Expense</button>
         </form>
       </main>
     </div>
