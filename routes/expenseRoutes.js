@@ -6,14 +6,29 @@ import {
   updateExpense,
 } from "../controllers/expenseController.js";
 import requireAuth from "../middleware/requireAuth.js";
+import {
+  validateExpenseCreate,
+  validateExpenseId,
+  validateExpenseUpdate,
+} from "../middleware/validation/expense.js";
+import { validateCategoryReference } from "../middleware/validation/categoryReference.js";
 
 const router = Router();
 
-router.post("/expenses", requireAuth, createExpense);
+router.post(
+  "/expenses",
+  requireAuth,
+  validateExpenseCreate,
+  validateCategoryReference,
+  createExpense,
+);
 router.get("/expenses", requireAuth, getExpenses);
 router.patch(
   "/expenses/:expenseId",
   requireAuth,
+  validateExpenseId,
+  validateExpenseUpdate,
+  validateCategoryReference,
   /*
     #swagger.parameters['body'] = {
       in: 'body',
@@ -29,5 +44,11 @@ router.patch(
   */
   updateExpense,
 );
-router.delete("/expenses/:expenseId", requireAuth, deleteExpense);
+router.delete(
+  "/expenses/:expenseId",
+  requireAuth,
+  validateExpenseId,
+  deleteExpense,
+);
+
 export default router;

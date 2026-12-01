@@ -1,5 +1,4 @@
 import Expense from "../models/Expense.js";
-import mongoose from "mongoose";
 
 export async function createExpense(req, res) {
   const userId = req.user._id;
@@ -35,12 +34,7 @@ export async function getExpenses(req, res) {
 
 export async function updateExpense(req, res) {
   const { expenseId } = req.params;
-  //this line is commented out until we implement Authentication or PATCH will crash at runtime
-  //const userId = req.user._id;
   const userId = req.user._id;
-  if (!mongoose.isObjectIdOrHexString(expenseId)) {
-    return res.status(400).json({ error: "A valid expenseId is required." });
-  }
 
   const editableFields = [
     "categoryId",
@@ -86,9 +80,6 @@ export async function updateExpense(req, res) {
 export async function deleteExpense(req, res) {
   const { expenseId } = req.params;
   const userId = req.user._id;
-  if (!mongoose.isObjectIdOrHexString(expenseId)) {
-    return res.status(400).json({ error: "A valid expenseId is required." });
-  }
 
   try {
     const result = await Expense.deleteOne({ _id: expenseId, userId });
