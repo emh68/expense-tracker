@@ -6,6 +6,7 @@
     <title>Transactions | Expense Tracker</title>
     <link rel="stylesheet" href="/css/style.css" />
     <script type="module" src="/js/app.mjs"></script>
+    <script type="module" src="/js/transactions.mjs"></script>
   </head>
 
   <body>
@@ -16,7 +17,7 @@
         <h1>Transactions</h1>
         <p>View and manage your expenses.</p>
         <h2>Add Expense</h2>
-        <form class="expense-form">
+        <form class="expense-form" id="expenseForm">
           <label for="expenseDate">Date</label>
           <input
             type="date"
@@ -34,14 +35,14 @@
             aria-describedby="categoryError"
           >
             <option value="">Select Category</option>
-            <option value="groceries">Groceries</option>
+            <!-- <option value="groceries">Groceries</option>
             <option value="dining">Dining</option>
             <option value="transportation">Transportation</option>
             <option value="utilities">Utilities</option>
             <option value="shopping">Shopping</option>
             <option value="entertainment">Entertainment</option>
             <option value="health">Health</option>
-            <option value="other">Other</option>
+            <option value="other">Other</option> -->
           </select>
           <p id="categoryError" class="input-error"></p>
           <label for="expenseAmount">Amount</label>
@@ -69,6 +70,7 @@
           <p id="merchantError" class="input-error"></p>
           <label for="notes">Notes</label>
           <textarea name="notes" id="notes"></textarea>
+          <p id="formMessage"></p>
           <button type="submit" class="submit-expense">Add Expense</button>
         </form>
       </main>
