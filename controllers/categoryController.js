@@ -1,5 +1,4 @@
 import Category from "../models/Category.js";
-import mongoose from "mongoose";
 import Expense from "../models/Expense.js";
 
 export async function createCategory(req, res) {
@@ -43,10 +42,6 @@ export async function getCategory(req, res) {
   const userId = req.user._id;
   const { categoryId } = req.params;
 
-  if (!mongoose.isObjectIdOrHexString(categoryId)) {
-    return res.status(400).json({ error: "A valid categoryId is required." });
-  }
-
   try {
     const category = await Category.findOne({ userId, _id: categoryId });
     if (!category) {
@@ -63,9 +58,6 @@ export async function getCategory(req, res) {
 export async function updateCategory(req, res) {
   const { categoryId } = req.params;
   const userId = req.user._id;
-  if (!mongoose.isObjectIdOrHexString(categoryId)) {
-    return res.status(400).json({ error: "A valid categoryId is required." });
-  }
 
   const editableFields = ["name", "color", "isActive"];
   const updates = {};
@@ -74,10 +66,6 @@ export async function updateCategory(req, res) {
     if (Object.hasOwn(req.body ?? {}, field)) {
       updates[field] = req.body[field];
     }
-  }
-
-  if (Object.keys(updates).length === 0) {
-    return res.status(400).json({ error: "Provide a field to update." });
   }
 
   try {
@@ -111,9 +99,6 @@ export async function updateCategory(req, res) {
 export async function deleteCategory(req, res) {
   const { categoryId } = req.params;
   const userId = req.user._id;
-  if (!mongoose.isObjectIdOrHexString(categoryId)) {
-    return res.status(400).json({ error: "A valid categoryId is required." });
-  }
 
   try {
     const expenses = await Expense.countDocuments({ userId, categoryId });
