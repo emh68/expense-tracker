@@ -1,4 +1,22 @@
-import { createIcons, House, List, ChartPie, ChartNoAxesColumn, Settings, Wallet, CalendarDays, Target, ReceiptText, Plus, } from "lucide";
+import {
+  createIcons,
+  House,
+  List,
+  ChartPie,
+  ChartNoAxesColumn,
+  Settings,
+  Wallet,
+  CalendarDays,
+  Target,
+  ReceiptText,
+  Plus,
+  LogOut,
+} from "lucide";
+
+const authCheck = await fetch("/api/auth/me");
+if (authCheck.status === 401) {
+  window.location.replace("/login/");
+}
 
 async function loadSidebar() {
   const sidebar = document.querySelector("#sidebar");
@@ -20,7 +38,7 @@ async function loadSidebar() {
       .replace(/\/?$/, "/");
 
     // Highlight the active navigation link.
-    sidebar.querySelectorAll(".nav-link").forEach((link) => {
+    sidebar.querySelectorAll("a.nav-link").forEach((link) => {
       const linkPath = new URL(link.href).pathname;
 
       if (linkPath === currentPath) {
@@ -30,7 +48,28 @@ async function loadSidebar() {
     });
 
     // Replace icon placeholders with SVG icons.
-    createIcons({ icons: { House, List, ChartPie, ChartNoAxesColumn, Settings, Wallet, CalendarDays, Target, ReceiptText, Plus, }, });
+    createIcons({
+      icons: {
+        House,
+        List,
+        ChartPie,
+        ChartNoAxesColumn,
+        Settings,
+        Wallet,
+        CalendarDays,
+        Target,
+        ReceiptText,
+        Plus,
+        LogOut,
+      },
+    });
+    // Log out and return to the login page.
+    document
+      .querySelector("#logout-btn")
+      ?.addEventListener("click", async () => {
+        await fetch("/api/auth/logout", { method: "POST" });
+        window.location.replace("/login/");
+      });
   } catch (error) {
     console.error("Sidebar error:", error);
   }
