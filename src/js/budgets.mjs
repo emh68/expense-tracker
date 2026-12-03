@@ -65,6 +65,12 @@ function renderBudgets(expenses, budgets, categories, month) {
     overall ? formatCurrency(overall.amountCents - spentTotal) : "—",
   );
 
+  // Remaining turns red when we've spent more than the overall budget.
+  const isOverBudget = Boolean(overall) && spentTotal > overall.amountCents;
+  document
+    .getElementById("remaining-total")
+    .classList.toggle("over-budget", isOverBudget);
+
   // The Edit/Set link in the Overall card.
   const editOverallBtn = document.getElementById("edit-overall-btn");
   editOverallBtn.textContent = overall ? "Edit" : "Set";

@@ -939,3 +939,7 @@ body {
 .link-btn:hover {
   text-decoration: underline;
 }
+
+.summary-card p.over-budget {
+  color: var(--negative-amount);
+}
