@@ -400,7 +400,6 @@ body {
   height: 260px;
 }
 
-
 #trends-chart {
   flex-direction: column;
   gap: 10px;
@@ -456,7 +455,6 @@ body {
   margin-top: 20px;
   color: var(--secondary-text);
 }
-
 
 .budget-row {
   margin-bottom: 18px;
@@ -523,6 +521,123 @@ body {
   white-space: nowrap;
 }
 
+/*Transactions Page*/
+.expense-form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 20px;
+  padding: 24px;
+  width: 100%;
+  background: white;
+  border: 1px solid #d6e3f1;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(17, 41, 75, 0.08);
+
+  label {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #d6e3f1;
+    border-radius: 8px;
+    font-size: 16px;
+  }
+
+  .form-header {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: flex-start;
+
+    h2 {
+      margin: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--secondary-text);
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  }
+
+  .form-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-notes {
+    grid-column: span 2;
+
+    textarea {
+      font-family: Arial, Helvetica, sans-serif;
+      resize: none;
+      padding: 10px;
+    }
+  }
+
+  .form-box.form-actions {
+    display: flex;
+    grid-column: 1/-1;
+    align-items: flex-start;
+    gap: 12px;
+
+    p {
+      margin: 0;
+      color: var(--secondary-text);
+    }
+  }
+
+  .submit-expense {
+    display: inline-flex;
+    justify-content: center;
+    height: 40px;
+    padding: 0 20px;
+    font-size: 16px;
+    border-radius: 10px;
+    align-items: center;
+    background-color: var(--primary-blue);
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    border: none;
+  }
+
+  .amount-entered {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d6e3f1;
+    border-radius: 8px;
+    overflow: hidden;
+    gap: 0;
+
+    input {
+      flex: 1;
+      border: none;
+    }
+    span {
+      display: flex;
+      padding: 0 12px;
+      background: var(--background);
+      border-right: 1px solid #d6e3f1;
+      height: 44px;
+      align-items: center;
+    }
+  }
+
+  .input-error {
+    margin: 0;
+    color: var(--negative-amount);
+    font-size: 13px;
+  }
+}
 /* Responsive layout */
 
 @media (max-width: 1200px) {
@@ -541,7 +656,6 @@ body {
 /* Mobile layout */
 
 @media (max-width: 700px) {
-
   .dashboard-header {
     flex-direction: column;
     align-items: stretch;
@@ -635,5 +749,17 @@ body {
 
   .main-content {
     padding: 22px 16px calc(90px + env(safe-area-inset-bottom));
+  }
+
+  .expense-form {
+    grid-template-columns: 1fr;
+  }
+
+  .expense-form .form-notes {
+    grid-column: auto;
+  }
+
+  .submit-expense {
+    width: 100%;
   }
 }
