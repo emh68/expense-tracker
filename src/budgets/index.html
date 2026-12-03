@@ -1,23 +1,124 @@
 <!doctype html>
 <html lang="en">
-
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Budgets | Expense Tracker</title>
     <link rel="stylesheet" href="/css/style.css" />
     <script type="module" src="/js/app.mjs"></script>
-</head>
+    <script type="module" src="/js/budgets.mjs"></script>
+  </head>
 
-<body>
+  <body>
     <div class="app-layout">
-        <aside id="sidebar"></aside>
+      <aside id="sidebar"></aside>
 
-        <main class="main-content">
+      <main class="main-content">
+        <!-- Title + month picker -->
+        <header class="dashboard-header">
+          <div>
             <h1>Budgets</h1>
-            <p>Track your spending and stay on budget.</p>
-        </main>
-    </div>
-</body>
+            <p>Set limits and track how much you have left to spend.</p>
+          </div>
+          <div class="dashboard-actions">
+            <label for="month-picker" class="visually-hidden"
+              >Select month</label
+            >
+            <input type="month" id="month-picker" />
+            <button
+              type="button"
+              id="add-budget-btn"
+              class="add-expense-btn budget-add-btn"
+            >
+              + Add Budget
+            </button>
+          </div>
+        </header>
 
+        <!-- 3 summary cards -->
+        <section
+          class="summary-grid budget-summary"
+          aria-label="Budget summary"
+        >
+          <article class="summary-card">
+            <div class="summary-icon icon-purple">
+              <i data-lucide="calendar-days"></i>
+            </div>
+            <div>
+              <h2>Overall Monthly Budget</h2>
+              <p id="overall-budget">Not set</p>
+              <button type="button" id="edit-overall-btn" class="link-btn">
+                Edit
+              </button>
+            </div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-icon icon-blue">
+              <i data-lucide="wallet"></i>
+            </div>
+            <div>
+              <h2>Spent This Month</h2>
+              <p id="spent-total">$0.00</p>
+            </div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-icon icon-green">
+              <i data-lucide="target"></i>
+            </div>
+            <div>
+              <h2>Remaining Budget</h2>
+              <p id="remaining-total">—</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Category table -->
+        <section class="dashboard-card budget-card">
+          <div class="card-heading">
+            <h2>Category Budgets</h2>
+          </div>
+          <table class="budget-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Budget Limit</th>
+                <th>Spent</th>
+                <th>Remaining</th>
+                <th>Manage</th>
+              </tr>
+            </thead>
+            <tbody id="budget-rows"></tbody>
+          </table>
+          <p class="table-note">Category budget limits are optional.</p>
+        </section>
+        <dialog id="budget-dialog" class="budget-dialog">
+          <form id="budget-form" class="budget-form">
+            <h2 id="budget-title">Add Budget</h2>
+            <p id="budget-month-label" class="table-note"></p>
+
+            <label for="budget-category">Category</label>
+            <select id="budget-category">
+              <option value="">Overall monthly budget</option>
+            </select>
+
+            <label for="budget-amount">Limit ($)</label>
+            <input
+              type="number"
+              id="budget-amount"
+              min="0"
+              step="0.01"
+              required
+            />
+
+            <p id="budget-form-error" class="budget-error"></p>
+
+            <div class="budget-form-actions">
+              <button type="button" id="budget-cancel">Cancel</button>
+              <button type="submit" class="budget-save">Save</button>
+            </div>
+          </form>
+        </dialog>
+      </main>
+    </div>
+  </body>
 </html>

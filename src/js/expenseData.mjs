@@ -1,4 +1,3 @@
-
 const API_BASE = "/api";
 
 async function apiRequest(path, options = {}) {
@@ -7,7 +6,9 @@ async function apiRequest(path, options = {}) {
     ...options,
     headers: {
       Accept: "application/json",
-      ...(options.body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(options.body !== undefined
+        ? { "Content-Type": "application/json" }
+        : {}),
       ...options.headers,
     },
   });
@@ -71,4 +72,18 @@ export async function getBudgets(month) {
 
 export async function getCategories() {
   return apiRequest("/categories");
+}
+
+export async function createBudget(budget) {
+  return apiRequest("/budgets", {
+    method: "POST",
+    body: JSON.stringify(budget),
+  });
+}
+
+export async function updateBudget(budgetId, changes) {
+  return apiRequest(`/budgets/${encodeURIComponent(budgetId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(changes),
+  });
 }
