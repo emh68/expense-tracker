@@ -925,3 +925,138 @@ body {
 .login-btn:hover {
   opacity: 0.9;
 }
+
+/* Budgets page */
+
+.budget-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.budget-card {
+  padding: 22px;
+}
+
+.budget-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.budget-table th {
+  text-align: left;
+  padding: 12px;
+  font-size: 14px;
+  color: var(--secondary-text);
+  background: #eff6ff;
+}
+
+.budget-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #e3ecf6;
+}
+
+.budget-name {
+  font-weight: 700;
+}
+
+.budget-table .over-budget {
+  color: var(--negative-amount);
+  font-weight: 700;
+}
+
+.table-note {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: var(--secondary-text);
+}
+
+@media (max-width: 768px) {
+  .budget-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Add budget dialog */
+
+.budget-add-btn {
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.budget-dialog {
+  border: none;
+  border-radius: 15px;
+  padding: 24px;
+  width: min(420px, 90vw);
+  box-shadow: 0 10px 30px rgba(17, 41, 75, 0.25);
+}
+
+.budget-dialog::backdrop {
+  background: rgba(17, 41, 75, 0.45);
+}
+
+.budget-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.budget-form h2 {
+  margin: 0;
+}
+
+.budget-form select,
+.budget-form input {
+  padding: 11px 15px;
+  border: 1px solid #c9d8ea;
+  border-radius: 9px;
+  font: inherit;
+}
+
+.budget-error {
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--negative-amount);
+  font-size: 14px;
+}
+
+.budget-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.budget-form-actions button {
+  padding: 10px 18px;
+  border-radius: 9px;
+  border: 1px solid #c9d8ea;
+  background: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.budget-form-actions .budget-save {
+  background: var(--primary-blue);
+  border-color: var(--primary-blue);
+  color: var(--white);
+  font-weight: 700;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 4px;
+  color: var(--primary-blue);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.summary-card p.over-budget {
+  color: var(--negative-amount);
+}
