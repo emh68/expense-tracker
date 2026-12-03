@@ -2,6 +2,8 @@ import passport from "passport";
 import GoogleStrategy from "passport-google-oidc";
 import User from "../models/User.js";
 import mongoose from "mongoose";
+import Category from "../models/Category.js";
+import { defaultCategories } from "./defaultCategories.js";
 
 passport.use(
   new GoogleStrategy(
@@ -23,11 +25,29 @@ passport.use(
           );
         }
 
-        const user = await User.findOneAndUpdate(
+        const result = await User.findOneAndUpdate(
           { googleId },
           { $set: { name, email }, $setOnInsert: { googleId } },
-          { upsert: true, new: true, runValidators: true },
+          {
+            upsert: true,
+            new: true,
+            runValidators: true,
+            includeResultMetadata: true,
+          },
         );
+
+        const user = result.value;
+        const isNewUser = result.lastErrorObject?.updatedExisting === false;
+
+        // Give brand-new users their starter categories (only once).
+        if (isNewUser) {
+          await Category.insertMany(
+            defaultCategories.map((category) => ({
+              ...category,
+              userId: user._id,
+            })),
+          );
+        }
 
         return done(null, user);
       } catch (error) {
