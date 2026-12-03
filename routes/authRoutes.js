@@ -13,10 +13,7 @@ router.get(
     failureRedirect: "/api/auth/failed",
   }),
   (req, res) => {
-    res.json({
-      message: "Successfully authenticated with Google!",
-      user: req.user,
-    });
+    res.redirect("/");
   },
 );
 

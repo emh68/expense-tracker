@@ -763,3 +763,48 @@ body {
     width: 100%;
   }
 }
+/* log out button */
+
+.logout-btn {
+  width: 100%;
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+/* Login page */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.login-brand h1 {
+  margin: 0;
+  color: var(--sidebar-bg);
+  line-height: 1.1;
+}
+
+.login-btn {
+  background: var(--primary-blue);
+  color: var(--white);
+  padding: 12px 28px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.login-btn:hover {
+  opacity: 0.9;
+}
