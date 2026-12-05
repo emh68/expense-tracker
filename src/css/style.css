@@ -1001,6 +1001,28 @@ body {
   gap: 10px;
 }
 
+.budget-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.budget-dialog {
+  position: relative;
+}
+
+.budget-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: none;
+  border: none;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  color: #5b6b82;
+}
+
 .budget-form h2 {
   margin: 0;
 }
@@ -1051,6 +1073,10 @@ body {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.link-btn + .link-btn {
+  margin-left: 3px;
 }
 
 .link-btn:hover {
