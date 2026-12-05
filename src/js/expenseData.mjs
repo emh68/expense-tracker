@@ -87,3 +87,17 @@ export async function updateBudget(budgetId, changes) {
     body: JSON.stringify(changes),
   });
 }
+
+export async function createCategory(category) {
+  return apiRequest("/categories", {
+    method: "POST",
+    body: JSON.stringify(category),
+  });
+}
+
+export async function updateCategory(categoryId, changes) {
+  return apiRequest(`/categories/${encodeURIComponent(categoryId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(changes),
+  });
+}
