@@ -93,13 +93,27 @@
         </section>
         <dialog id="budget-dialog" class="budget-dialog">
           <form id="budget-form" class="budget-form">
+            <button
+              type="button"
+              id="budget-close"
+              class="budget-close"
+              aria-label="Close"
+            >
+              ×
+            </button>
             <h2 id="budget-title">Add Budget</h2>
             <p id="budget-month-label" class="table-note"></p>
 
             <label for="budget-category">Category</label>
             <select id="budget-category">
               <option value="">Overall monthly budget</option>
+              <option value="__new__">+ New category…</option>
             </select>
+
+            <div id="category-name-field" hidden>
+              <label for="budget-category-name">Category name</label>
+              <input type="text" id="budget-category-name" maxlength="50" />
+            </div>
 
             <label for="budget-amount">Limit ($)</label>
             <input
