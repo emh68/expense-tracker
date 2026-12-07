@@ -1086,3 +1086,244 @@ body {
 .summary-card p.over-budget {
   color: var(--negative-amount);
 }
+
+/* Reports page */
+.reports-page .report-select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #c9d8ea;
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+}
+
+.reports-page .report-top-period {
+  width: auto;
+  min-width: 175px;
+}
+
+.reports-page .reports-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.reports-page .report-status {
+  margin: 0 0 12px;
+  color: var(--secondary-text);
+  font-size: 14px;
+}
+
+.reports-page .report-status:empty {
+  display: none;
+}
+
+.reports-page .report-charts {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.reports-page .report-chart-card {
+  min-width: 0;
+}
+
+.reports-page .report-chart-card h2 {
+  font-size: 19px;
+}
+
+.reports-page .report-subtitle {
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+
+.reports-page .report-chart-area {
+  height: 275px;
+  margin-top: 20px;
+  position: relative;
+}
+
+.reports-page .report-category-area {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  min-height: 275px;
+}
+
+.reports-page .report-doughnut-area {
+  position: relative;
+  flex: 0 0 52%;
+  min-width: 0;
+  height: 245px;
+}
+
+.reports-page .report-legend {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.reports-page .report-legend-row {
+  display: grid;
+  grid-template-columns: 11px minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.reports-page .report-color {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.reports-page .report-legend-name {
+  overflow-wrap: anywhere;
+}
+
+.reports-page .report-legend-amount {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reports-page .report-empty {
+  color: var(--secondary-text);
+  font-size: 14px;
+}
+
+.reports-page .report-summary-card {
+  padding: 20px;
+}
+
+.reports-page .report-export {
+  border: 1px solid #bfd4ec;
+  background: #eff6ff;
+  border-radius: 9px;
+  padding: 10px 15px;
+  font: inherit;
+  font-weight: 600;
+  color: #0758df;
+  cursor: pointer;
+}
+
+.reports-page .report-export:hover {
+  background: #e0efff;
+}
+
+.reports-page .report-export:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.reports-page .report-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 14px;
+}
+
+.reports-page .report-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.reports-page .report-filters select {
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.reports-page .report-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.reports-page .report-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.reports-page .report-table th {
+  background: #eff6ff;
+  padding: 13px 12px;
+  font-size: 13px;
+}
+
+.reports-page .report-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e4eaf2;
+}
+
+.reports-page .report-table td:first-child {
+  font-weight: 600;
+}
+
+.reports-page .report-positive {
+  color: #00875a;
+  font-weight: 600;
+}
+
+.reports-page .report-negative {
+  color: var(--negative-amount);
+  font-weight: 600;
+}
+
+.reports-page .report-note {
+  margin: 12px 0 0;
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+
+.reports-page .report-budget-column[hidden] {
+  display: none;
+}
+
+@media (max-width: 1150px) {
+  .reports-page .report-charts {
+    grid-template-columns: 1fr;
+  }
+
+  .reports-page .report-doughnut-area {
+    flex-basis: 45%;
+  }
+}
+
+@media (max-width: 800px) {
+  .reports-page .reports-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .reports-page .report-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .reports-page .report-top-period {
+    display: none;
+  }
+
+  .reports-page .report-category-area {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reports-page .report-doughnut-area {
+    flex: none;
+    width: 100%;
+  }
+
+  .reports-page .report-legend {
+    width: 100%;
+  }
+
+  .reports-page .report-table {
+    min-width: 590px;
+  }
+}
