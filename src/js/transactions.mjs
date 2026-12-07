@@ -3,6 +3,7 @@ import {
   addExpense,
   getAllExpenses,
   deleteExpense,
+  updateExpense,
 } from "./expenseData.mjs";
 import { dollarsToCents, formatCurrency } from "./currency.mjs";
 import { createIcons, Pencil, Trash } from "lucide";
@@ -15,6 +16,7 @@ const notesInput = document.getElementById("notes");
 const formMessage = document.getElementById("formMessage");
 const expensesForm = document.getElementById("expenseForm");
 const submitButton = expensesForm.querySelector("button[type='submit']");
+let editingId = null;
 
 /* Data for table */
 const tbody = document.getElementById("tableBody");
@@ -56,16 +58,29 @@ expensesForm.addEventListener("submit", async (event) => {
       notes: notesInput.value,
     };
 
-    await addExpense(newExpense);
+    if (editingId) {
+      await updateExpense({
+        id: editingId,
+        ...newExpense,
+      });
+      formMessage.textContent = "Expense updated!";
+    } else {
+      await addExpense(newExpense);
+      formMessage.textContent = "Expense added successfully!";
+    }
 
-    formMessage.textContent = "Expense added successfully!";
     expensesForm.reset();
+    editingId = null;
     showHistory();
   } catch (error) {
     formMessage.textContent = error.message;
   } finally {
     submitButton.disabled = false;
-    submitButton.textContent = "+ Add Expense";
+    if (editingId) {
+      submitButton.textContent = "Save Changes";
+    } else {
+      submitButton.textContent = "+ Add Expense";
+    }
   }
 });
 
@@ -110,6 +125,17 @@ async function showHistory() {
       const actionsCell = makeCell("");
       const deleteBtn = document.createElement("button");
       const editBtn = document.createElement("button");
+
+      editBtn.addEventListener("click", () => {
+        editingId = expense._id;
+        merchantInput.value = expense.merchant;
+        notesInput.value = expense.notes;
+        categoryList.value = expense.categoryId;
+        amountInput.value = (expense.amountCents / 100).toFixed(2);
+        dateInput.value = expense.expenseDate.slice(0, 10);
+        submitButton.textContent = "Save Changes";
+        expensesForm.scrollIntoView({ behavior: "smooth" });
+      });
 
       deleteBtn.addEventListener("click", async () => {
         const approval = confirm("Want to delete this expense?");
