@@ -1,5 +1,11 @@
-import { getCategories, addExpense, getAllExpenses } from "./expenseData.mjs";
+import {
+  getCategories,
+  addExpense,
+  getAllExpenses,
+  deleteExpense,
+} from "./expenseData.mjs";
 import { dollarsToCents, formatCurrency } from "./currency.mjs";
+import { createIcons, Pencil, Trash } from "lucide";
 
 const categoryList = document.getElementById("categoryId");
 const dateInput = document.getElementById("expenseDate");
@@ -95,12 +101,42 @@ async function showHistory() {
       const category = categories.find(
         (item) => item._id === expense.categoryId,
       );
+
       const trow = document.createElement("tr");
       const dateCell = makeCell(formatDate(expense.expenseDate));
       const merchantCell = makeCell(expense.merchant);
       const categoryCell = makeCell(category?.name ?? "Unknown");
       const amountCell = makeCell(formatCurrency(expense.amountCents));
       const actionsCell = makeCell("");
+      const deleteBtn = document.createElement("button");
+      const editBtn = document.createElement("button");
+
+      deleteBtn.addEventListener("click", async () => {
+        const approval = confirm("Want to delete this expense?");
+        if (!approval) return;
+        try {
+          await deleteExpense(expense._id);
+          showHistory();
+        } catch (error) {
+          console.log(error.message);
+        }
+      });
+      const editIcon = document.createElement("i");
+      const deleteIcon = document.createElement("i");
+
+      editIcon.setAttribute("data-lucide", "pencil");
+      deleteIcon.setAttribute("data-lucide", "trash");
+      deleteBtn.setAttribute("aria-label", "Delete Expense");
+      editBtn.setAttribute("aria-label", "Edit Expense");
+      deleteBtn.append(deleteIcon);
+      editBtn.append(editIcon);
+
+      deleteBtn.className = "delete-btn";
+      editBtn.className = "edit-btn";
+      deleteBtn.type = "button";
+      editBtn.type = "button";
+      actionsCell.append(editBtn);
+      actionsCell.append(deleteBtn);
 
       trow.append(
         dateCell,
@@ -112,6 +148,12 @@ async function showHistory() {
       tbody.append(trow);
     }
     hcount.textContent = `Showing ${expenses.length} transactions`;
+    createIcons({
+      icons: {
+        Pencil,
+        Trash,
+      },
+    });
   } catch (error) {
     console.log(error.message);
     hcount.textContent = error.message;
