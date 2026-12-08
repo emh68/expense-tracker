@@ -137,9 +137,9 @@ function renderHistory() {
   });
 
   if (sortBy.value === "newest") {
-    visible.sort((a, b) => b.expenseDate.localeCompare(a.expenseDate));
-  } else if (sortBy.value === "oldest") {
     visible.sort((a, b) => a.expenseDate.localeCompare(b.expenseDate));
+  } else if (sortBy.value === "oldest") {
+    visible.sort((a, b) => b.expenseDate.localeCompare(a.expenseDate));
   } else if (sortBy.value === "high") {
     visible.sort((a, b) => b.amountCents - a.amountCents);
   } else if (sortBy.value === "low") {
