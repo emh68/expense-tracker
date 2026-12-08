@@ -88,6 +88,12 @@ export async function updateBudget(budgetId, changes) {
   });
 }
 
+export async function deleteBudget(budgetId) {
+  return apiRequest(`/budgets/${encodeURIComponent(budgetId)}`, {
+    method: "DELETE",
+  });
+}
+
 export async function createCategory(category) {
   return apiRequest("/categories", {
     method: "POST",

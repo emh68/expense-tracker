@@ -5,6 +5,9 @@ import {
   getBudgets,
   getCategories,
   updateBudget,
+  createCategory,
+  deleteBudget,
+  updateCategory,
 } from "./expenseData.mjs";
 
 const dialog = document.getElementById("budget-dialog");
@@ -13,9 +16,18 @@ const select = document.getElementById("budget-category");
 const amountInput = document.getElementById("budget-amount");
 const errorText = document.getElementById("budget-form-error");
 const monthPicker = document.getElementById("month-picker");
+const nameField = document.getElementById("category-name-field");
+const nameInput = document.getElementById("budget-category-name");
 
 // null = we are adding a new budget; an object = we are editing that budget.
 let editingBudget = null;
+
+function updateNameField() {
+  const creating = select.value === "__new__";
+  const editingCategory = editingBudget && editingBudget.categoryId !== null;
+  nameField.hidden = !(creating || editingCategory);
+}
+select.addEventListener("change", updateNameField);
 
 // Small helper: put text into the element with this id.
 function setText(id, text) {
@@ -106,7 +118,24 @@ function renderBudgets(expenses, budgets, categories, month) {
     editBtn.className = "link-btn";
     editBtn.textContent = "Edit";
     editBtn.addEventListener("click", () => openBudgetDialog(budget));
-    editCell.append(editBtn);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "link-btn";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.addEventListener("click", async () => {
+      if (
+        !confirm(`Delete the budget for ${names.get(id) || "this category"}?`)
+      )
+        return;
+      try {
+        await deleteBudget(budget._id);
+        loadBudgets();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+    editCell.append(editBtn, " ", deleteBtn);
 
     row.append(
       makeCell(names.get(id) || "Unknown category", "budget-name"),
@@ -119,22 +148,32 @@ function renderBudgets(expenses, budgets, categories, month) {
   }
 }
 
+// Run an async function; if it fails, wait briefly and try one more time.
+async function withRetry(fn, delayMs = 500) {
+  try {
+    return await fn();
+  } catch (error) {
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    return fn();
+  }
+}
+
 async function loadBudgets() {
   const month = document.getElementById("month-picker").value;
   if (!month) return;
 
   try {
     // Ask the API for all three things at the same time.
-    const [expenses, budgets, categories] = await Promise.all([
-      getAllExpenses(),
-      getBudgets(month),
-      getCategories(),
-    ]);
+    const [expenses, budgets, categories] = await withRetry(() =>
+      Promise.all([getAllExpenses(), getBudgets(month), getCategories()]),
+    );
 
     renderBudgets(expenses, budgets, categories, month);
   } catch (error) {
     console.error("Could not load budgets:", error);
-    setText("overall-budget", "Unavailable");
+    setText("overall-budget", "Couldn't load, refresh to retry");
+    setText("spent-total", "—");
+    setText("remaining-total", "—");
   }
 }
 
@@ -142,15 +181,17 @@ async function loadBudgets() {
 async function openBudgetDialog(budget = null) {
   editingBudget = budget;
   form.reset();
+  nameInput.value = "";
   errorText.textContent = "";
   setText("budget-title", budget ? "Edit Budget" : "Add Budget");
   setText("budget-month-label", `For ${monthPicker.value}`);
 
   // Keep the first option ("Overall"), remove the rest, then reload categories.
-  while (select.options.length > 1) select.remove(1);
+  while (select.options.length > 2) select.remove(2);
 
+  let categories = [];
   try {
-    const categories = await getCategories();
+    categories = await getCategories();
     for (const category of categories) {
       const option = document.createElement("option");
       option.value = category._id;
@@ -166,10 +207,14 @@ async function openBudgetDialog(budget = null) {
     select.value = budget.categoryId ?? ""; // null -> "" = the Overall option
     select.disabled = true;
     amountInput.value = budget.amountCents / 100; // cents -> dollars
+
+    const category = categories.find((c) => c._id === budget.categoryId);
+    nameInput.value = category ? category.name : "";
   } else {
     select.disabled = false;
   }
 
+  updateNameField();
   dialog.showModal();
 }
 
@@ -181,6 +226,9 @@ function initBudgetForm() {
   document.getElementById("budget-cancel").addEventListener("click", () => {
     dialog.close();
   });
+  document
+    .getElementById("budget-close")
+    .addEventListener("click", () => dialog.close());
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -189,14 +237,41 @@ function initBudgetForm() {
     try {
       const amountCents = dollarsToCents(amountInput.value);
 
+      // Work out which category this budget belongs to.
+      let categoryId = select.value || null;
+      const typedName = nameInput.value.trim();
+
+      if (select.value === "__new__") {
+        // Creating a brand-new category first.
+        if (!typedName) {
+          errorText.textContent = "Enter a category name.";
+          return;
+        }
+        const created = await createCategory({ name: typedName });
+        categoryId = created._id;
+      } else if (
+        editingBudget &&
+        editingBudget.categoryId !== null &&
+        typedName
+      ) {
+        // Editing: rename the category (the budget itself has no name).
+        await updateCategory(editingBudget.categoryId, { name: typedName });
+      }
+
+      let saved;
       if (editingBudget) {
-        await updateBudget(editingBudget._id, { amountCents });
+        saved = await updateBudget(editingBudget._id, { amountCents });
       } else {
-        await createBudget({
+        saved = await createBudget({
           month: monthPicker.value,
-          categoryId: select.value || null,
+          categoryId,
           amountCents,
         });
+      }
+
+      // Show the new overall amount right away, without waiting for the reload.
+      if (saved.categoryId === null) {
+        setText("overall-budget", formatCurrency(saved.amountCents));
       }
 
       dialog.close();
