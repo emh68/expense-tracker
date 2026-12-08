@@ -1,23 +1,68 @@
 <!doctype html>
 <html lang="en">
-
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Settings | Expense Tracker</title>
     <link rel="stylesheet" href="/css/style.css" />
     <script type="module" src="/js/app.mjs"></script>
-</head>
+    <script type="module" src="/js/settings.mjs"></script>
+  </head>
 
-<body>
+  <body>
     <div class="app-layout">
-        <aside id="sidebar"></aside>
+      <aside id="sidebar"></aside>
 
-        <main class="main-content">
+      <main class="main-content">
+        <header class="dashboard-header">
+          <div>
             <h1>Settings</h1>
-            <p>Configure settings.</p>
-        </main>
-    </div>
-</body>
+            <p>Manage your categories, account, and preferences.</p>
+          </div>
+        </header>
 
+        <section class="dashboard-card" aria-label="Expense categories">
+          <div class="card-heading">
+            <h2>Expense Categories</h2>
+            <button type="button" id="add-category-btn" class="add-expense-btn">
+              + Add Category
+            </button>
+          </div>
+          <p class="table-note">
+            Create, rename, and organize the categories used for expenses and
+            budgets.
+          </p>
+          <ul id="category-list" class="category-list"></ul>
+          <p class="table-note">
+            Categories already used by transactions should be deactivated rather
+            than deleted.
+          </p>
+        </section>
+
+        <section class="dashboard-card" aria-label="Category colors">
+          <div class="card-heading">
+            <h2 id="editor-title">New Category</h2>
+          </div>
+          <form id="category-form" class="category-form">
+            <label for="category-name">Category name</label>
+            <input type="text" id="category-name" maxlength="50" required />
+
+            <label for="category-color">Color</label>
+            <div class="color-row">
+              <input type="color" id="category-color" value="#64748b" />
+              <span id="category-hex">#64748B</span>
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox" id="category-active" checked />
+              Active
+            </label>
+
+            <p id="category-error" class="budget-error"></p>
+            <button type="submit" class="add-expense-btn">Save Changes</button>
+          </form>
+        </section>
+      </main>
+    </div>
+  </body>
 </html>
