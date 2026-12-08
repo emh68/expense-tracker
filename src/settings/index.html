@@ -21,47 +21,169 @@
           </div>
         </header>
 
-        <section class="dashboard-card" aria-label="Expense categories">
-          <div class="card-heading">
-            <h2>Expense Categories</h2>
-            <button type="button" id="add-category-btn" class="add-expense-btn">
-              + Add Category
-            </button>
+        <div class="settings-grid">
+          <!-- LEFT COLUMN -->
+          <div class="settings-column">
+            <!-- Account -->
+            <section
+              class="dashboard-card settings-card"
+              aria-labelledby="account-title"
+            >
+              <h2 id="account-title">Account</h2>
+
+              <div class="account-info">
+                <div
+                  class="account-avatar"
+                  id="accountInitials"
+                  aria-hidden="true"
+                ></div>
+                <div>
+                  <p class="account-label">Signed in with Google</p>
+                  <p class="account-name" id="accountName">Loading…</p>
+                  <p class="account-name" id="accountEmail"></p>
+                </div>
+              </div>
+
+              <p class="table-note">
+                Your expenses and budgets are associated with your account.
+              </p>
+
+              <button
+                type="button"
+                id="signOutBtn"
+                class="settings-secondary-btn"
+              >
+                Sign Out
+              </button>
+            </section>
+
+            <!-- Preferences -->
+            <section
+              class="dashboard-card settings-card"
+              aria-labelledby="preferences-title"
+            >
+              <h2 id="preferences-title">Preferences</h2>
+
+              <div class="preference-row">
+                <div>
+                  <label for="currencySelect" class="preference-label"
+                    >Currency</label
+                  >
+                  <p class="preference-hint">US Dollar (USD)</p>
+                </div>
+                <select id="currencySelect" class="preference-select">
+                  <option value="USD">USD ($)</option>
+                </select>
+              </div>
+
+              <div class="preference-row">
+                <div>
+                  <label for="weekStartSelect" class="preference-label"
+                    >Week Starts On</label
+                  >
+                  <p class="preference-hint">Used for weekly charts</p>
+                </div>
+                <select id="weekStartSelect" class="preference-select">
+                  <option value="monday">Monday</option>
+                  <option value="sunday">Sunday</option>
+                </select>
+              </div>
+
+              <p id="preferencesMessage" class="table-note" role="status"></p>
+            </section>
+
+            <!-- Data Export -->
+            <section
+              class="dashboard-card settings-card"
+              aria-labelledby="export-title"
+            >
+              <h2 id="export-title">Data Export</h2>
+              <p class="table-note">
+                Download a copy of your expense, this month's budget, and
+                category data as a JSON file.
+              </p>
+              <button
+                type="button"
+                id="exportBtn"
+                class="settings-secondary-btn"
+              >
+                Export My Data
+              </button>
+              <p id="exportMessage" class="table-note" role="status"></p>
+            </section>
           </div>
-          <p class="table-note">
-            Create, rename, and organize the categories used for expenses and
-            budgets.
-          </p>
-          <ul id="category-list" class="category-list"></ul>
-          <p class="table-note">
-            Categories already used by transactions should be deactivated rather
-            than deleted.
-          </p>
-        </section>
 
-        <section class="dashboard-card" aria-label="Category colors">
-          <div class="card-heading">
-            <h2 id="editor-title">New Category</h2>
+          <!-- RIGHT COLUMN -->
+          <div class="settings-column">
+            <!-- Expense Categories (Naya's list) -->
+            <section
+              class="dashboard-card settings-card"
+              aria-label="Expense categories"
+            >
+              <div class="card-heading">
+                <h2>Expense Categories</h2>
+                <button
+                  type="button"
+                  id="add-category-btn"
+                  class="add-expense-btn"
+                >
+                  + Add Category
+                </button>
+              </div>
+              <p class="table-note">
+                Create, rename, and organize the categories used for expenses
+                and budgets.
+              </p>
+              <ul id="category-list" class="category-list"></ul>
+              <p class="table-note">
+                Categories already used by transactions should be deactivated
+                rather than deleted.
+              </p>
+            </section>
+
+            <!-- Category Colors (Naya's add/edit form) -->
+            <section
+              class="dashboard-card settings-card"
+              aria-labelledby="editor-title"
+            >
+              <div class="card-heading">
+                <h2 id="editor-title">New Category</h2>
+                <span class="table-note card-hint">Add or edit a category</span>
+              </div>
+
+              <form id="category-form" class="category-form">
+                <div class="category-field category-field-name">
+                  <label for="category-name">Category name</label>
+                  <input
+                    type="text"
+                    id="category-name"
+                    maxlength="50"
+                    required
+                  />
+                </div>
+
+                <div class="category-field">
+                  <label for="category-color">Color</label>
+                  <div class="color-row">
+                    <input type="color" id="category-color" value="#64748b" />
+                    <span id="category-hex">#64748B</span>
+                  </div>
+                </div>
+
+                <label class="check-row">
+                  <input type="checkbox" id="category-active" checked />
+                  Active
+                </label>
+
+                <button type="submit" class="add-expense-btn category-save">
+                  Save Changes
+                </button>
+
+                <p id="category-error" class="budget-error"></p>
+              </form>
+            </section>
           </div>
-          <form id="category-form" class="category-form">
-            <label for="category-name">Category name</label>
-            <input type="text" id="category-name" maxlength="50" required />
-
-            <label for="category-color">Color</label>
-            <div class="color-row">
-              <input type="color" id="category-color" value="#64748b" />
-              <span id="category-hex">#64748B</span>
-            </div>
-
-            <label class="check-row">
-              <input type="checkbox" id="category-active" checked />
-              Active
-            </label>
-
-            <p id="category-error" class="budget-error"></p>
-            <button type="submit" class="add-expense-btn">Save Changes</button>
-          </form>
-        </section>
+        </div>
       </main>
     </div>
   </body>

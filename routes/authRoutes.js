@@ -37,6 +37,7 @@ router.get("/auth/me", (req, res) => {
     user: {
       id: req.user.id,
       displayName: req.user.name,
+      email: req.user.email,
     },
   });
 });
