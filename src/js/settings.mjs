@@ -2,6 +2,8 @@ import {
   createCategory,
   getCategories,
   updateCategory,
+  getAllExpenses,
+  getBudgets,
 } from "./expenseData.mjs";
 
 const list = document.getElementById("category-list");
@@ -102,3 +104,85 @@ form.addEventListener("submit", async (event) => {
 });
 
 loadCategories();
+
+const accountName = document.getElementById("accountName");
+const accountInitials = document.getElementById("accountInitials");
+const accountEmail = document.getElementById("accountEmail");
+
+async function showAccount() {
+  try {
+    const response = await fetch("/api/auth/me");
+    const data = await response.json();
+    accountName.textContent = data.user.displayName;
+    accountEmail.textContent = data.user.email;
+    accountInitials.textContent = data.user.displayName
+      .split(" ")
+      .map((word) => word[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+showAccount();
+
+const signOutBtn = document.getElementById("signOutBtn");
+signOutBtn.addEventListener("click", async () => {
+  await fetch("/api/auth/logout", { method: "POST" });
+  window.location.replace("/login/");
+});
+
+const currencySelect = document.getElementById("currencySelect");
+const weekStartSelect = document.getElementById("weekStartSelect");
+const preferencesMessage = document.getElementById("preferencesMessage");
+const exportBtn = document.getElementById("exportBtn");
+const exportMessage = document.getElementById("exportMessage");
+
+const savedWeek = localStorage.getItem("weekStart");
+const savedCurrency = localStorage.getItem("currency");
+if (savedWeek !== null) {
+  weekStartSelect.value = savedWeek;
+}
+if (savedCurrency !== null) {
+  currencySelect.value = savedCurrency;
+}
+
+weekStartSelect.addEventListener("change", () => {
+  localStorage.setItem("weekStart", weekStartSelect.value);
+  preferencesMessage.textContent = "Preferences Saved";
+});
+
+currencySelect.addEventListener("change", () => {
+  localStorage.setItem("currency", currencySelect.value);
+  preferencesMessage.textContent = "Currency Changed";
+});
+
+exportBtn.addEventListener("click", async () => {
+  try {
+    const currentMonth = new Date().toLocaleDateString("en-CA").slice(0, 7);
+    const allExpenses = await getAllExpenses();
+    const allCategories = await getCategories();
+    const allBudgets = await getBudgets(currentMonth);
+
+    const exportData = {
+      exportedAt: new Date().toISOString(),
+      expenses: allExpenses,
+      categories: allCategories,
+      budgetThisMonth: allBudgets,
+    };
+
+    const json = JSON.stringify(exportData, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "expense-tracker-export.json";
+    link.click();
+    URL.revokeObjectURL(url);
+    exportMessage.textContent = "Your data was downloaded";
+  } catch (error) {
+    console.log(error.message);
+    exportMessage.textContent = error.message;
+  }
+});

@@ -1252,6 +1252,247 @@ body {
   gap: 10px;
 }
 
+/* Two-column page layout */
+.settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.settings-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Every Settings card */
+.settings-card {
+  padding: 28px;
+}
+
+.settings-card h2 {
+  margin: 0 0 20px;
+}
+
+.settings-card .card-heading {
+  margin-bottom: 6px;
+}
+
+.settings-card .card-heading h2 {
+  margin: 0;
+}
+
+.settings-card .table-note {
+  margin: 10px 0 20px;
+}
+
+.card-hint {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Light blue outline button (Sign Out + Export My Data) */
+.settings-secondary-btn {
+  padding: 10px 16px;
+  border: 1px solid #bfd4ec;
+  border-radius: 9px;
+  background: var(--background);
+  color: #0758df;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-secondary-btn:hover {
+  background: #e0efff;
+}
+
+.settings-secondary-btn:focus-visible {
+  outline: 2px solid var(--primary-blue);
+  outline-offset: 2px;
+}
+
+/* Account card */
+.account-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.account-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: var(--primary-blue);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.account-label {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.account-name {
+  margin: 0;
+  color: var(--secondary-text);
+  font-size: 14px;
+}
+
+/* Preferences card */
+.preference-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px solid #e3ecf7;
+}
+
+.preference-label {
+  font-weight: 700;
+}
+
+.preference-hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+
+.preference-select {
+  min-width: 130px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #c9d8ea;
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+/* Expense Categories card */
+.settings-card .category-list li {
+  grid-template-columns: 18px 1fr auto auto;
+  padding: 12px 0;
+}
+
+.settings-card .category-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.settings-card .category-status {
+  font-size: 13px;
+  min-width: 60px;
+}
+
+/* Category Colors card (form in one row) */
+.settings-card .category-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: end;
+  gap: 14px;
+  max-width: none;
+}
+
+.category-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.category-field label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.settings-card .category-form input[type="text"] {
+  height: 44px;
+  font-size: 16px;
+}
+
+.settings-card .color-row {
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid #c9d8ea;
+  border-radius: 9px;
+  background: var(--white);
+}
+
+.settings-card .color-row input[type="color"] {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.settings-card .color-row span {
+  font-size: 14px;
+  font-family: monospace;
+}
+
+.settings-card .check-row {
+  height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.category-save {
+  height: 44px;
+  border: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.settings-card .budget-error {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+.settings-card .add-expense-btn {
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .settings-card {
+    padding: 18px;
+  }
+
+  .settings-card .category-form {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .category-save {
+    width: 100%;
+  }
+
+  .preference-select {
+    min-width: 110px;
+  }
+}
+
 /* Reports page */
 .reports-page .report-select {
   width: 100%;
