@@ -16,7 +16,16 @@ const notesInput = document.getElementById("notes");
 const formMessage = document.getElementById("formMessage");
 const expensesForm = document.getElementById("expenseForm");
 const submitButton = expensesForm.querySelector("button[type='submit']");
+
+/*Table Filter Sections*/
+const searchInput = document.getElementById("searchInput");
+const filterCategory = document.getElementById("filterCategory");
+const dateRange = document.getElementById("dateRange");
+const sortBy = document.getElementById("sortBy");
+
 let editingId = null;
+let allExpenses = [];
+let allCategories = [];
 
 /* Data for table */
 const tbody = document.getElementById("tableBody");
@@ -28,6 +37,11 @@ async function showCategories() {
     const categories = await getCategories();
 
     for (const category of categories) {
+      const filterOptions = document.createElement("option");
+      filterOptions.value = category._id;
+      filterOptions.textContent = category.name;
+      filterCategory.append(filterOptions);
+      if (!category.isActive) continue;
       const option = document.createElement("option");
       option.value = category._id;
       option.textContent = category.name;
@@ -99,87 +113,128 @@ function makeCell(text) {
   return cell;
 }
 
+function renderHistory() {
+  tbody.innerHTML = ""; /* Clearing*/
+  const searchText = searchInput.value.toLowerCase();
+  const range = dateRange.value;
+  const cutoff = new Date();
+  if (range === "month") {
+    cutoff.setDate(1);
+  } else if (range === "3" || range === "6") {
+    cutoff.setMonth(cutoff.getMonth() - Number(range));
+  }
+  const cutoffText = cutoff.toLocaleDateString("en-CA");
+  const visible = allExpenses.filter((expense) => {
+    const matchesSearch =
+      expense.merchant.toLowerCase().includes(searchText) ||
+      (expense.notes ?? "").toLowerCase().includes(searchText);
+    const matchesCategory =
+      filterCategory.value === "" ||
+      expense.categoryId === filterCategory.value;
+    const matchesDate =
+      range === "all" || expense.expenseDate.slice(0, 10) >= cutoffText;
+    return matchesSearch && matchesCategory && matchesDate;
+  });
+
+  if (sortBy.value === "newest") {
+    visible.sort((a, b) => b.expenseDate.localeCompare(a.expenseDate));
+  } else if (sortBy.value === "oldest") {
+    visible.sort((a, b) => a.expenseDate.localeCompare(b.expenseDate));
+  } else if (sortBy.value === "high") {
+    visible.sort((a, b) => b.amountCents - a.amountCents);
+  } else if (sortBy.value === "low") {
+    visible.sort((a, b) => a.amountCents - b.amountCents);
+  }
+
+  if (visible.length === 0) {
+    hcount.textContent = `Showing ${visible.length} transactions`;
+    tablemessage.textContent = "No Transactions Yet";
+    return;
+  }
+
+  tablemessage.textContent = "";
+
+  for (const expense of visible) {
+    const category = allCategories.find(
+      (item) => item._id === expense.categoryId,
+    );
+
+    const trow = document.createElement("tr");
+    const dateCell = makeCell(formatDate(expense.expenseDate));
+    const merchantCell = makeCell(expense.merchant);
+    const categoryCell = makeCell("");
+    const amountCell = makeCell(formatCurrency(expense.amountCents));
+    const actionsCell = makeCell("");
+    const color = category?.color ?? "#64748b";
+    const pill = document.createElement("span");
+    pill.className = "category-pill";
+    pill.textContent = category?.name ?? "Unknown";
+    pill.style.color = color;
+    pill.style.backgroundColor = color + "22";
+    categoryCell.append(pill);
+    const deleteBtn = document.createElement("button");
+    const editBtn = document.createElement("button");
+
+    editBtn.addEventListener("click", () => {
+      editingId = expense._id;
+      merchantInput.value = expense.merchant;
+      notesInput.value = expense.notes;
+      categoryList.value = expense.categoryId;
+      amountInput.value = (expense.amountCents / 100).toFixed(2);
+      dateInput.value = expense.expenseDate.slice(0, 10);
+      submitButton.textContent = "Save Changes";
+      expensesForm.scrollIntoView({ behavior: "smooth" });
+    });
+
+    deleteBtn.addEventListener("click", async () => {
+      const approval = confirm("Want to delete this expense?");
+      if (!approval) return;
+      try {
+        await deleteExpense(expense._id);
+        showHistory();
+      } catch (error) {
+        console.log(error.message);
+      }
+    });
+    const editIcon = document.createElement("i");
+    const deleteIcon = document.createElement("i");
+
+    editIcon.setAttribute("data-lucide", "pencil");
+    deleteIcon.setAttribute("data-lucide", "trash");
+    deleteBtn.setAttribute("aria-label", "Delete Expense");
+    editBtn.setAttribute("aria-label", "Edit Expense");
+    deleteBtn.append(deleteIcon);
+    editBtn.append(editIcon);
+
+    deleteBtn.className = "delete-btn";
+    editBtn.className = "edit-btn";
+    deleteBtn.type = "button";
+    editBtn.type = "button";
+    actionsCell.append(editBtn);
+    actionsCell.append(deleteBtn);
+
+    trow.append(dateCell, merchantCell, categoryCell, amountCell, actionsCell);
+    tbody.append(trow);
+  }
+  hcount.textContent = `Showing ${visible.length} transactions`;
+  createIcons({
+    icons: {
+      Pencil,
+      Trash,
+    },
+  });
+}
+
+searchInput.addEventListener("input", renderHistory);
+filterCategory.addEventListener("change", renderHistory);
+dateRange.addEventListener("change", renderHistory);
+sortBy.addEventListener("change", renderHistory);
+
 async function showHistory() {
   try {
-    const expenses = await getAllExpenses();
-    const categories = await getCategories();
-    tbody.innerHTML = ""; /* Clearing*/
-
-    if (expenses.length === 0) {
-      tablemessage.textContent = "No Transactions Yet";
-      return;
-    }
-
-    tablemessage.textContent = "";
-
-    for (const expense of expenses) {
-      const category = categories.find(
-        (item) => item._id === expense.categoryId,
-      );
-
-      const trow = document.createElement("tr");
-      const dateCell = makeCell(formatDate(expense.expenseDate));
-      const merchantCell = makeCell(expense.merchant);
-      const categoryCell = makeCell(category?.name ?? "Unknown");
-      const amountCell = makeCell(formatCurrency(expense.amountCents));
-      const actionsCell = makeCell("");
-      const deleteBtn = document.createElement("button");
-      const editBtn = document.createElement("button");
-
-      editBtn.addEventListener("click", () => {
-        editingId = expense._id;
-        merchantInput.value = expense.merchant;
-        notesInput.value = expense.notes;
-        categoryList.value = expense.categoryId;
-        amountInput.value = (expense.amountCents / 100).toFixed(2);
-        dateInput.value = expense.expenseDate.slice(0, 10);
-        submitButton.textContent = "Save Changes";
-        expensesForm.scrollIntoView({ behavior: "smooth" });
-      });
-
-      deleteBtn.addEventListener("click", async () => {
-        const approval = confirm("Want to delete this expense?");
-        if (!approval) return;
-        try {
-          await deleteExpense(expense._id);
-          showHistory();
-        } catch (error) {
-          console.log(error.message);
-        }
-      });
-      const editIcon = document.createElement("i");
-      const deleteIcon = document.createElement("i");
-
-      editIcon.setAttribute("data-lucide", "pencil");
-      deleteIcon.setAttribute("data-lucide", "trash");
-      deleteBtn.setAttribute("aria-label", "Delete Expense");
-      editBtn.setAttribute("aria-label", "Edit Expense");
-      deleteBtn.append(deleteIcon);
-      editBtn.append(editIcon);
-
-      deleteBtn.className = "delete-btn";
-      editBtn.className = "edit-btn";
-      deleteBtn.type = "button";
-      editBtn.type = "button";
-      actionsCell.append(editBtn);
-      actionsCell.append(deleteBtn);
-
-      trow.append(
-        dateCell,
-        merchantCell,
-        categoryCell,
-        amountCell,
-        actionsCell,
-      );
-      tbody.append(trow);
-    }
-    hcount.textContent = `Showing ${expenses.length} transactions`;
-    createIcons({
-      icons: {
-        Pencil,
-        Trash,
-      },
-    });
+    allExpenses = await getAllExpenses();
+    allCategories = await getCategories();
+    renderHistory();
   } catch (error) {
     console.log(error.message);
     hcount.textContent = error.message;

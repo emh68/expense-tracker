@@ -751,6 +751,17 @@ body {
     outline: 2px solid var(--primary-blue);
     outline-offset: 2px;
   }
+
+  /* Colored category badge */
+  .category-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px; /* fully rounded ends */
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap; /* keeps "Bills & Utilities" on one line */
+  }
+
   /* Filters row: search, category, date range, sort */
   .history-filters {
     display: grid;
@@ -972,6 +983,12 @@ body {
 
     table {
       border: none; /* no box around the list on phones */
+    }
+    .category-pill {
+      padding: 0;
+      background: none !important;
+      color: var(--secondary-text) !important;
+      font-weight: 400;
     }
   }
 }
