@@ -528,6 +528,7 @@ body {
   gap: 16px 20px;
   padding: 24px;
   width: 100%;
+  scroll-margin-top: 24px;
   background: white;
   border: 1px solid #d6e3f1;
   border-radius: 15px;
@@ -637,6 +638,52 @@ body {
     color: var(--negative-amount);
     font-size: 13px;
   }
+
+  /* Needed so the ✕ can sit in the top-right corner */
+  position: relative;
+
+  /* Edit mode: lift the form above the fade and make it glow */
+  &.editing {
+    z-index: 60;
+    border-color: var(--primary-blue);
+    box-shadow:
+      0 0 0 3px rgba(37, 99, 235, 0.25),
+      0 20px 40px rgba(17, 41, 75, 0.25);
+  }
+
+  /* The ✕ button */
+  .cancel-edit {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: var(--background);
+    color: var(--secondary-text);
+    font-size: 18px;
+    cursor: pointer;
+
+    &:hover {
+      background: #e0efff;
+      color: var(--text);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-blue);
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* Edit mode: fade the rest of the page */
+body.edit-mode::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 41, 75, 0.45);
+  z-index: 50;
 }
 
 /* Transaction History */
@@ -954,8 +1001,8 @@ body {
 
     td:nth-child(4) {
       grid-column: 3;
-      grid-row: 1 / 3;
-      align-self: center;
+      grid-row: 1;
+      justify-self: end;
     }
 
     td:nth-child(1),
@@ -966,7 +1013,9 @@ body {
     }
 
     td:nth-child(5) {
-      display: none;
+      grid-column: 3;
+      grid-row: 2;
+      justify-self: end;
     }
     .history-filters {
       grid-template-columns: 1fr;

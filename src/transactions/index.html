@@ -18,8 +18,17 @@
         <p>View and manage your expenses.</p>
         <form class="expense-form" id="expenseForm">
           <div class="form-header">
-            <h2>Add Expense</h2>
+            <h2 id="formTitle">Add Expense</h2>
             <p>Required fields marked *</p>
+            <button
+              type="button"
+              id="cancelEdit"
+              class="cancel-edit"
+              aria-label="Cancel editing"
+              hidden
+            >
+              ✕
+            </button>
           </div>
           <div class="form-box">
             <label for="expenseDate">Date *</label>

@@ -16,6 +16,8 @@ const notesInput = document.getElementById("notes");
 const formMessage = document.getElementById("formMessage");
 const expensesForm = document.getElementById("expenseForm");
 const submitButton = expensesForm.querySelector("button[type='submit']");
+const cancelEdit = document.getElementById("cancelEdit");
+const editTitle = document.getElementById("formTitle");
 
 /*Table Filter Sections*/
 const searchInput = document.getElementById("searchInput");
@@ -31,6 +33,16 @@ let allCategories = [];
 const tbody = document.getElementById("tableBody");
 const hcount = document.getElementById("historyCount");
 const tablemessage = document.getElementById("emptyMessage");
+
+function stopEditing() {
+  editingId = null;
+  expensesForm.reset();
+  expensesForm.classList.remove("editing");
+  document.body.classList.remove("edit-mode");
+  editTitle.textContent = "Add Expense";
+  cancelEdit.hidden = true;
+  submitButton.textContent = "+ Add Expense";
+}
 
 async function showCategories() {
   try {
@@ -83,8 +95,7 @@ expensesForm.addEventListener("submit", async (event) => {
       formMessage.textContent = "Expense added successfully!";
     }
 
-    expensesForm.reset();
-    editingId = null;
+    stopEditing();
     showHistory();
   } catch (error) {
     formMessage.textContent = error.message;
@@ -137,9 +148,9 @@ function renderHistory() {
   });
 
   if (sortBy.value === "newest") {
-    visible.sort((a, b) => a.expenseDate.localeCompare(b.expenseDate));
-  } else if (sortBy.value === "oldest") {
     visible.sort((a, b) => b.expenseDate.localeCompare(a.expenseDate));
+  } else if (sortBy.value === "oldest") {
+    visible.sort((a, b) => a.expenseDate.localeCompare(b.expenseDate));
   } else if (sortBy.value === "high") {
     visible.sort((a, b) => b.amountCents - a.amountCents);
   } else if (sortBy.value === "low") {
@@ -183,7 +194,13 @@ function renderHistory() {
       amountInput.value = (expense.amountCents / 100).toFixed(2);
       dateInput.value = expense.expenseDate.slice(0, 10);
       submitButton.textContent = "Save Changes";
-      expensesForm.scrollIntoView({ behavior: "smooth" });
+      formMessage.textContent = `Editing "${expense.merchant}". Change the fields and click Save Changes`;
+      expensesForm.classList.add("editing");
+      expensesForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      merchantInput.focus({ preventScroll: true });
+      document.body.classList.add("edit-mode");
+      editTitle.textContent = "Edit Expense";
+      cancelEdit.hidden = false;
     });
 
     deleteBtn.addEventListener("click", async () => {
@@ -229,6 +246,7 @@ searchInput.addEventListener("input", renderHistory);
 filterCategory.addEventListener("change", renderHistory);
 dateRange.addEventListener("change", renderHistory);
 sortBy.addEventListener("change", renderHistory);
+cancelEdit.addEventListener("click", stopEditing);
 
 async function showHistory() {
   try {
