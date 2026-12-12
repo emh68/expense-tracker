@@ -1,194 +1,217 @@
 <!doctype html>
 <html lang="en">
-  <head>
+
+<head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Reports | Expense Tracker</title>
     <link rel="stylesheet" href="/css/style.css" />
     <script type="module" src="/js/app.mjs"></script>
     <script type="module" src="/js/reports.mjs"></script>
-  </head>
+</head>
 
-  <body>
+<body>
     <div class="app-layout">
-      <aside id="sidebar"></aside>
-      <main class="main-content reports-page">
-        <header class="dashboard-header">
-          <div>
-            <h1>Reports</h1>
-            <p>Understand your spending patterns over time.</p>
-          </div>
-          <label for="report-period-top" class="visually-hidden"
-            >Reporting period</label
-          >
-          <select
-            id="report-period-top"
-            class="report-select report-top-period"
-          >
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
-            <option value="3">Last 3 Months</option>
-            <option value="6" selected>Last 6 Months</option>
-            <option value="12">Last 12 Months</option>
-          </select>
-        </header>
+        <aside id="sidebar"></aside>
+        <main class="main-content reports-page">
+            <header class="dashboard-header">
+                <div>
+                    <h1>Reports</h1>
+                    <p>Understand your spending patterns over time.</p>
+                </div>
+                <label for="report-period-top" class="visually-hidden">Reporting period</label>
+                <select id="report-period-top" class="report-select report-top-period">
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="3">Last 3 Months</option>
+                    <option value="6" selected>Last 6 Months</option>
+                    <option value="12">Last 12 Months</option>
+                </select>
+            </header>
 
-        <p
-          id="report-status"
-          class="report-status"
-          role="status"
-          aria-live="polite"
-        ></p>
+            <p id="report-status" class="report-status" role="status" aria-live="polite"></p>
 
-        <section
-          class="summary-grid reports-summary"
-          aria-label="Spending summary"
-        >
-          <article class="summary-card">
-            <div class="summary-icon icon-blue">
-              <i data-lucide="receipt-text"></i>
-            </div>
-            <div>
-              <h2 id="report-total-label">6-Month Spending</h2>
-              <p id="report-total">$0.00</p>
-            </div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-icon icon-purple">
-              <i data-lucide="calendar-days"></i>
-            </div>
-            <div>
-              <h2 id="report-average-label">Monthly Average</h2>
-              <p id="report-average">$0.00</p>
-            </div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-icon icon-green">
-              <i data-lucide="target"></i>
-            </div>
-            <div>
-              <h2 id="report-highest-label">Highest Monthly Spending</h2>
-              <p id="report-highest">$0.00</p>
-            </div>
-          </article>
-        </section>
+            <section class="summary-grid reports-summary" aria-label="Spending summary">
+                <article class="summary-card">
+                    <div class="summary-icon icon-blue"><i data-lucide="receipt-text"></i></div>
+                    <div>
+                        <h2 id="report-total-label">6-Month Spending</h2>
+                        <p id="report-total">$0.00</p>
+                    </div>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-icon icon-purple"><i data-lucide="calendar-days"></i></div>
+                    <div>
+                        <h2 id="report-average-label">Monthly Average</h2>
+                        <p id="report-average">$0.00</p>
+                    </div>
+                </article>
+                <article class="summary-card">
+                    <div class="summary-icon icon-green"><i data-lucide="target"></i></div>
+                    <div>
+                        <h2 id="report-highest-label">Highest Monthly Spending</h2>
+                        <p id="report-highest">$0.00</p>
+                    </div>
+                </article>
+            </section>
+            <section class="dashboard-card ai-insights-card">
+                <div class="card-heading ai-insights-heading">
+                    <h2>
+                        <i data-lucide="sparkles"></i>
+                        AI Spending Insights
+                    </h2>
+                    <button type="button" id="generate-insights" class="ai-insights-button" disabled>
+                        Generate Insights
+                    </button>
+                </div>
 
-        <section class="dashboard-card ai-insights-card">
-          <div class="card-heading ai-insights-heading">
-            <h2>AI Spending Insights</h2>
+                <p class="ai-insights-description">
+                    Get personalized insights based on your spending, budgets, and selected reporting period.
+                </p>
 
-            <button
-              type="button"
-              id="generate-insights"
-              class="ai-insights-button"
-              disabled
-            >
-              Generate Insights
-            </button>
-          </div>
+                <p id="ai-insights-period"></p>
 
-          <p class="ai-insights-description">
-            Get personalized insights based on your spending, budgets, and
-            selected reporting period.
-          </p>
+                <div id="ai-budget-summary" hidden>
+                    <div class="ai-summary-grid">
+                        <div class="ai-summary-item">
+                            <span>Total Spent</span>
+                            <strong id="ai-total-spent"></strong>
+                        </div>
+                        <div class="ai-summary-item">
+                            <span id="ai-budget-label">Budget</span>
+                            <strong id="ai-total-budget"></strong>
+                            <span id="ai-budget-detail"></span>
+                        </div>
+                        <div class="ai-summary-item">
+                            <span id="ai-budget-status-label">Budget Status</span>
+                            <strong id="ai-budget-status"></strong>
+                            <span id="ai-budget-status-detail"></span>
+                        </div>
+                    </div>
 
-          <p id="ai-status" role="status" aria-live="polite"></p>
+                    <div id="ai-budget-progress" class="ai-progress-track">
+                        <div id="ai-budget-fill" class="ai-progress-fill"></div>
+                    </div>
 
-          <div id="ai-insights-output" aria-live="polite"></div>
+                    <p id="ai-budget-percentage"></p>
+                </div>
 
-          <p class="ai-insights-disclaimer">
-            Powered by Chrome Built-in AI. Analysis is generated locally on your
-            device. AI-generated insights may contain errors.
-          </p>
-        </section>
+                <p id="ai-status" role="status" aria-live="polite"></p>
 
-        <section class="report-charts" aria-label="Spending charts">
-          <article class="dashboard-card report-chart-card">
-            <div class="card-heading">
-              <h2>Spending Trends</h2>
-              <span class="report-subtitle" id="report-date-range"></span>
-            </div>
-            <div class="report-chart-area">
-              <canvas
-                id="report-trends-chart"
-                role="img"
-                aria-label="Spending versus budget"
-              ></canvas>
-            </div>
-            <div class="trends-legend">
-              <span class="trends-legend-item">
-                <span class="trends-legend-spending"></span>
-                Spending
-              </span>
-              <span class="trends-legend-item" id="report-budget-legend">
-                <span class="trends-legend-line"></span>
-                <span id="report-budget-legend-label">Budget</span>
-              </span>
-            </div>
-          </article>
-          <article class="dashboard-card report-chart-card">
-            <h2>Spending by Category</h2>
-            <div class="report-category-area">
-              <div class="report-doughnut-area">
-                <canvas
-                  id="report-category-chart"
-                  role="img"
-                  aria-label="Spending by category"
-                ></canvas>
-              </div>
-              <div id="report-category-legend" class="report-legend"></div>
-            </div>
-          </article>
-        </section>
+                <progress id="ai-download-progress" max="100" value="0" hidden></progress>
 
-        <section class="dashboard-card report-summary-card">
-          <div class="card-heading">
-            <h2 id="report-table-title">Monthly Spending Summary</h2>
-            <button type="button" id="export-report" class="report-export">
-              Export CSV
-            </button>
-          </div>
-          <div class="report-filters">
-            <label for="report-period"
-              >Reporting Period
-              <select id="report-period" class="report-select">
-                <option value="week">This Week</option>
-                <option value="month">This Month</option>
-                <option value="3">Last 3 Months</option>
-                <option value="6" selected>Last 6 Months</option>
-                <option value="12">Last 12 Months</option>
-              </select>
-            </label>
-            <label for="report-category"
-              >Category
-              <select id="report-category" class="report-select">
-                <option value="">All Categories</option>
-              </select>
-            </label>
-            <label for="report-compare"
-              >Compare
-              <select id="report-compare" class="report-select">
-                <option value="budget">Spending vs. Budget</option>
-                <option value="spending">Spending Only</option>
-              </select>
-            </label>
-          </div>
-          <div class="report-table-scroll">
-            <table class="report-table">
-              <thead>
-                <tr>
-                  <th id="report-row-heading">Month</th>
-                  <th>Total Spent</th>
-                  <th class="report-budget-column">Budget</th>
-                  <th class="report-budget-column">Difference</th>
-                  <th>Transactions</th>
-                </tr>
-              </thead>
-              <tbody id="report-rows"></tbody>
-            </table>
-          </div>
-        </section>
-      </main>
+                <div id="ai-insights-output" aria-live="polite" hidden>
+                    <div class="ai-insight">
+                        <div class="ai-insight-icon ai-icon-spending">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                        <div>
+                            <h3>Spending Patterns</h3>
+                            <p id="ai-spending-insight"></p>
+                        </div>
+                    </div>
+
+                    <div class="ai-insight">
+                        <div class="ai-insight-icon ai-icon-category">
+                            <i data-lucide="chart-pie"></i>
+                        </div>
+                        <div>
+                            <h3>Category Insights</h3>
+                            <p id="ai-category-insight"></p>
+                        </div>
+                    </div>
+
+                    <div class="ai-insight">
+                        <div class="ai-insight-icon ai-icon-recommendation">
+                            <i data-lucide="lightbulb"></i>
+                        </div>
+                        <div>
+                            <h3>Suggested Action</h3>
+                            <p id="ai-recommendation"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="ai-insights-disclaimer">
+                    Powered by Chrome Built-in AI. Analysis is generated locally on your
+                    device. AI-generated insights may contain errors.
+                </p>
+            </section>
+
+            <section class="report-charts" aria-label="Spending charts">
+                <article class="dashboard-card report-chart-card">
+                    <div class="card-heading">
+                        <h2>Spending Trends</h2>
+                        <span class="report-subtitle" id="report-date-range"></span>
+                    </div>
+                    <div class="report-chart-area">
+                        <canvas id="report-trends-chart" role="img" aria-label="Spending versus budget"></canvas>
+                    </div>
+                    <div class="trends-legend">
+                        <span class="trends-legend-item">
+                            <span class="trends-legend-spending"></span>
+                            Spending
+                        </span>
+                        <span class="trends-legend-item" id="report-budget-legend">
+                            <span class="trends-legend-line"></span>
+                            <span id="report-budget-legend-label">Budget</span>
+                        </span>
+                    </div>
+                </article>
+                <article class="dashboard-card report-chart-card">
+                    <h2>Spending by Category</h2>
+                    <div class="report-category-area">
+                        <div class="report-doughnut-area"><canvas id="report-category-chart" role="img"
+                                aria-label="Spending by category"></canvas></div>
+                        <div id="report-category-legend" class="report-legend"></div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="dashboard-card report-summary-card">
+                <div class="card-heading">
+                    <h2 id="report-table-title">Monthly Spending Summary</h2>
+                    <button type="button" id="export-report" class="report-export">Export CSV</button>
+                </div>
+                <div class="report-filters">
+                    <label for="report-period">Reporting Period
+                        <select id="report-period" class="report-select">
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="3">Last 3 Months</option>
+                            <option value="6" selected>Last 6 Months</option>
+                            <option value="12">Last 12 Months</option>
+                        </select>
+                    </label>
+                    <label for="report-category">Category
+                        <select id="report-category" class="report-select">
+                            <option value="">All Categories</option>
+                        </select>
+                    </label>
+                    <label for="report-compare">Compare
+                        <select id="report-compare" class="report-select">
+                            <option value="budget">Spending vs. Budget</option>
+                            <option value="spending">Spending Only</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="report-table-scroll">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th id="report-row-heading">Month</th>
+                                <th>Total Spent</th>
+                                <th class="report-budget-column">Budget</th>
+                                <th class="report-budget-column">Difference</th>
+                                <th>Transactions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-rows"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
     </div>
-  </body>
+</body>
+
 </html>
