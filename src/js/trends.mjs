@@ -17,12 +17,17 @@ function monthKey(date) {
 function getBuckets(period, today) {
   const current = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const buckets = [];
+  const weekStart = typeof localStorage !== "undefined" &&
+    localStorage.getItem("weekStart") === "sunday" ? 0 : 1;
 
   if (period === "week") {
-    const monday = new Date(current);
-    monday.setDate(current.getDate() - (current.getDay() + 6) % 7);
+    const firstDay = new Date(current);
+    firstDay.setDate(current.getDate() - (current.getDay() - weekStart + 7) % 7);
 
-    for (const day = new Date(monday); day <= current; day.setDate(day.getDate() + 1)) {
+    const lastDay = new Date(firstDay);
+    lastDay.setDate(firstDay.getDate() + 6);
+
+    for (const day = new Date(firstDay); day <= lastDay; day.setDate(day.getDate() + 1)) {
       buckets.push({
         label: `${day.toLocaleDateString("en-US", { weekday: "short" })} ${day.getDate()}`,
         start: new Date(day),
@@ -31,17 +36,18 @@ function getBuckets(period, today) {
     }
   } else if (period === "month") {
     const first = new Date(current.getFullYear(), current.getMonth(), 1);
+    const last = new Date(current.getFullYear(), current.getMonth() + 1, 0);
 
-    for (const start = new Date(first); start <= current;) {
+    for (const start = new Date(first); start <= last;) {
       const end = new Date(start);
-      const daysToSunday = 6 - (start.getDay() + 6) % 7;
-      end.setDate(start.getDate() + daysToSunday);
-      if (end > current) end.setTime(current.getTime());
+      const daysToWeekEnd = 6 - (start.getDay() - weekStart + 7) % 7;
+      end.setDate(start.getDate() + daysToWeekEnd);
+      if (end > last) end.setTime(last.getTime());
 
       buckets.push({
         label: start.getDate() === end.getDate()
-          ? String(start.getDate())
-          : `${start.getDate()}–${end.getDate()}`,
+          ? `${start.toLocaleDateString("en-US", { month: "short" })} ${start.getDate()}`
+          : `${start.toLocaleDateString("en-US", { month: "short" })} ${start.getDate()}–${end.getDate()}`,
         start: new Date(start),
         end: new Date(end),
       });
@@ -104,23 +110,124 @@ function budgetForBucket(bucket, budgetsByMonth) {
   return Math.round(total);
 }
 
-export function getTrendData(expenses, budgetsByMonth, period, today = new Date()) {
-  const buckets = getBuckets(period, today);
+function getTargetSummary(buckets, spending, budgetsByMonth, today) {
+  const current = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  );
+
+  const spent = spending.reduce((total, cents) => total + (cents ?? 0), 0);
+
+  // Calculate the budget target through today only.
+  const elapsedBucket = {
+    start: buckets[0].start,
+    end: current,
+  };
+
+  const target = budgetForBucket(elapsedBucket, budgetsByMonth);
 
   return {
-    labels: buckets.map((bucket) => bucket.label),
-    spending: buckets.map((bucket) => expenses.reduce((total, expense) => {
-      const date = typeof expense.expenseDate === "string"
-        ? expense.expenseDate.slice(0, 10)
-        : "";
-      return date >= dateKey(bucket.start) && date <= dateKey(bucket.end)
-        ? total + expense.amountCents
-        : total;
-    }, 0)),
-    budgets: buckets.map((bucket) => budgetForBucket(bucket, budgetsByMonth)),
+    spent,
+    target,
+    difference: target === null ? null : spent - target,
   };
 }
 
+export function getTrendData(expenses, budgetsByMonth, period, today = new Date()) {
+  const buckets = getBuckets(period, today);
+  const todayKey = dateKey(today);
+
+  const spending = buckets.map((bucket) => {
+    // Do not display spending for future dates.
+    if (dateKey(bucket.start) > todayKey) return null;
+
+    return expenses.reduce((total, expense) => {
+      const date = typeof expense.expenseDate === "string"
+        ? expense.expenseDate.slice(0, 10)
+        : "";
+
+      return date >= dateKey(bucket.start) &&
+        date <= dateKey(bucket.end) &&
+        date <= todayKey
+        ? total + expense.amountCents
+        : total;
+    }, 0);
+  });
+
+  return {
+    labels: buckets.map((bucket) => bucket.label),
+    spending,
+    budgets: buckets.map((bucket) => budgetForBucket(bucket, budgetsByMonth)),
+    summary: period === "week" || period === "month"
+      ? getTargetSummary(buckets, spending, budgetsByMonth, today)
+      : null,
+  };
+}
+
+function renderTargetSummary(summary) {
+  const container = document.createElement("div");
+  container.className = "trend-target-summary";
+
+  const items = [
+    {
+      label: "Spent to Date",
+      value: formatCurrency(summary.spent),
+      status: "",
+    },
+    {
+      label: "Target to Date",
+      value: summary.target === null
+        ? "Unavailable"
+        : formatCurrency(summary.target),
+      status: "",
+    },
+    {
+      label: summary.difference === null
+        ? "Budget Status"
+        : summary.difference > 0
+          ? "Above Target"
+          : summary.difference < 0
+            ? "Below Target"
+            : "On Target",
+      value: summary.difference === null
+        ? "Unavailable"
+        : formatCurrency(Math.abs(summary.difference)),
+      status: summary.difference > 0
+        ? "negative"
+        : summary.difference < 0
+          ? "positive"
+          : "",
+    },
+  ];
+
+  for (const item of items) {
+    const column = document.createElement("div");
+    column.className = "trend-target-item";
+
+    const label = document.createElement("span");
+    label.textContent = item.label;
+
+    const value = document.createElement("strong");
+    value.textContent = item.value;
+
+    if (item.status) {
+      value.classList.add(item.status);
+    }
+
+    column.append(label, value);
+    container.append(column);
+  }
+
+  if (summary.target === null) {
+    const note = document.createElement("p");
+    note.className = "trend-target-note";
+    note.textContent = "An overall budget is required for all elapsed dates to calculate your spending target.";
+    container.append(note);
+  }
+
+  return container;
+}
 
 export function renderTrendsChart(expenses, budgetsByMonth, period) {
   const container = document.getElementById("trends-chart");
@@ -138,12 +245,15 @@ export function renderTrendsChart(expenses, budgetsByMonth, period) {
   const data = getTrendData(expenses, budgetsByMonth, period);
   const hasSpending = data.spending.some((cents) => cents > 0);
   const hasBudget = data.budgets.some((cents) => cents !== null);
-  const budgetLabel = period === "week" || period === "month"
-  ? "Budget Pace"
-  : "Budget";
+  const budgetLabel = period === "week" ? "Daily Budget Target" : period === "month" ? "Weekly Budget Target" : "Budget";
 
+  if (data.summary) {
+    container.append(renderTargetSummary(data.summary));
+  }
   if (!hasSpending && !hasBudget) {
-    container.textContent = "No recorded transactions for this period.";
+    const message = document.createElement("p");
+    message.textContent = "No recorded transactions or budget targets for this period.";
+    container.append(message);
     return;
   }
 
@@ -179,10 +289,31 @@ export function renderTrendsChart(expenses, budgetsByMonth, period) {
   }
 
   container.append(chartArea, legend);
+  if (hasBudget && (period === "week" || period === "month")) {
+    const note = document.createElement("p");
+    note.className = "budget-gap-note";
+    note.textContent = period === "week"
+      ? "Daily targets are calculated by dividing the monthly budget by the number of days in the month."
+      : "Weekly targets are calculated from the daily budget allocation for each date range.";
+
+    container.append(note);
+  }
+  // Explain dashed budget lines when there are gaps between configured budgets.
+  const firstBudget = data.budgets.findIndex((cents) => cents !== null);
+  const lastBudget = data.budgets.findLastIndex((cents) => cents !== null);
+
+  const hasBudgetGap = firstBudget !== -1 && data.budgets.slice(firstBudget, lastBudget + 1).includes(null);
+
+  if (hasBudgetGap) {
+    const note = document.createElement("p");
+    note.className = "budget-gap-note";
+    note.textContent = "Dashed lines indicate periods without a configured budget.";
+    container.append(note);
+  }
 
   const datasets = [{
     label: "Spending",
-    data: data.spending.map((cents) => cents / 100),
+    data: data.spending.map((cents) => cents === null ? null : cents / 100),
     borderColor: spendingColor,
     backgroundColor: spendingColor,
     borderWidth: 2.5,
@@ -208,7 +339,13 @@ export function renderTrendsChart(expenses, budgetsByMonth, period) {
       pointBackgroundColor: whiteColor,
       pointBorderColor: budgetColor,
       pointBorderWidth: 2,
-      spanGaps: false,
+      spanGaps: true,
+      segment: {
+        borderDash: (context) =>
+          data.budgets.slice(context.p0DataIndex, context.p1DataIndex + 1).includes(null)
+            ? [6, 5]
+            : [],
+      },
       tension: 0,
     });
   }
@@ -219,8 +356,8 @@ export function renderTrendsChart(expenses, budgetsByMonth, period) {
     afterDatasetsDraw(chart) {
       const { ctx, chartArea } = chart;
       const points = chart.getDatasetMeta(0).data;
-      const showAll = data.labels.length <= 6 && chartArea.width >= 520;
-
+      const showAll = data.labels.length <= 7 && chartArea.width >= 520;
+      const lastSpending = data.spending.findLastIndex((cents) => cents !== null);
       ctx.save();
       ctx.font = `600 11px ${fontFamily}`;
       ctx.fillStyle = spendingColor;
@@ -228,8 +365,8 @@ export function renderTrendsChart(expenses, budgetsByMonth, period) {
       ctx.textBaseline = "bottom";
 
       points.forEach((point, index) => {
-        if (!showAll && index !== points.length - 1) return;
-        if (data.spending[index] === 0) return;
+        if (!showAll && index !== lastSpending) return;
+        if (data.spending[index] === null || data.spending[index] === 0) return;
 
         const label = formatCurrency(data.spending[index]);
         const halfWidth = ctx.measureText(label).width / 2;
@@ -239,7 +376,12 @@ export function renderTrendsChart(expenses, budgetsByMonth, period) {
           Math.min(point.x, chartArea.right - halfWidth)
         );
 
-        const y = Math.max(chartArea.top + 12, point.y - 9);
+        const y = point.y - 10;
+
+        ctx.strokeStyle = whiteColor;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = "round";
+        ctx.strokeText(label, x, y);
         ctx.fillText(label, x, y);
       });
 
@@ -270,6 +412,17 @@ export function renderTrendsChart(expenses, budgetsByMonth, period) {
       scales: {
         x: {
           grid: { display: false },
+          ticks: {
+            callback: function (value) {
+              const label = this.getLabelForValue(value);
+
+              if (period === "month" && this.chart.width < 450) {
+                return label.split(" ");
+              }
+
+              return label;
+            },
+          },
         },
         y: {
           beginAtZero: true,

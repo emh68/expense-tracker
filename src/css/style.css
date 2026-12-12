@@ -288,6 +288,27 @@ body {
   background: #dff9ed;
 }
 
+.summary-indicator {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+
+.summary-indicator:empty {
+  display: none;
+}
+
+.summary-indicator.positive {
+  color: #047857;
+  font-weight: 600;
+}
+
+.summary-indicator.negative {
+  color: #dc1649;
+  font-weight: 600;
+}
+
 /* Main dashboard sections */
 
 .charts-grid,
@@ -329,6 +350,8 @@ body {
   font-weight: 600;
 }
 
+/* Spending by Category */
+
 .chart-placeholder {
   display: flex;
   align-items: center;
@@ -343,17 +366,18 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  min-height: 260px;
+  gap: 24px;
+  min-height: 320px;
   height: auto;
   text-align: left;
 }
 
 .category-chart-visual {
   position: relative;
-  width: 220px;
-  height: 220px;
-  flex: 0 0 220px;
+  width: 250px;
+  height: 250px;
+  flex: 0 1 250px;
+  max-width: 100%;
 }
 
 .category-legend {
@@ -381,17 +405,79 @@ body {
 
 .category-legend-name {
   min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .category-legend-percent {
-  color: var(--secondary-text);
+  color: var(--text);
+  font-weight: 500;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .category-legend-amount {
   text-align: right;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Expense Trends */
+
+.trend-target-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 16px 0 8px;
+  text-align: left;
+}
+
+.trend-target-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.trend-target-item span {
+  color: var(--secondary-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.trend-target-item strong {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.trend-target-item strong.positive {
+  color: #047857;
+}
+
+.trend-target-item strong.negative {
+  color: var(--negative-amount);
+}
+
+.trend-target-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--secondary-text);
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .trend-target-item span {
+    font-size: 12px;
+  }
+
+  .trend-target-item strong {
+    font-size: 16px;
+  }
 }
 
 .trends-chart-visual {
@@ -413,6 +499,13 @@ body {
   gap: 24px;
   color: var(--secondary-text);
   font-size: 13px;
+}
+
+.budget-gap-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--secondary-text);
+  text-align: center;
 }
 
 .trends-legend-item {
@@ -456,8 +549,40 @@ body {
   color: var(--secondary-text);
 }
 
+.budget-sort {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.budget-sort label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.budget-sort select {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #d6e3f1;
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: inherit;
+  background: var(--white);
+  color: var(--text);
+}
+
 .budget-row {
-  margin-bottom: 18px;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e4eaf2;
+}
+
+.budget-row:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
 }
 
 .budget-details {
@@ -467,13 +592,27 @@ body {
   gap: 12px;
   margin-bottom: 8px;
   font-size: 14px;
+  color: var(--text);
 }
 
 .budget-details strong {
   color: var(--text);
 }
 
+.budget-details > span {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-progress-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .budget-track {
+  flex: 1;
   height: 10px;
   background: #dce7f5;
   border-radius: 10px;
@@ -487,32 +626,102 @@ body {
 }
 
 .budget-percentage {
-  display: block;
-  margin-top: 5px;
+  min-width: 76px;
   text-align: right;
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .budget-details .over-budget,
 .budget-percentage.over-budget {
   color: var(--negative-amount);
+  font-weight: 600;
+}
+/* Dashboard Transactions Section */
+
+.recent-transactions-heading,
+.transaction-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1.2fr auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.recent-transactions-heading {
+  padding: 10px 8px;
+  background: var(--background);
+  color: var(--text);
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.recent-transactions-heading span:last-child {
+  text-align: right;
 }
 
 .transaction-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
+  padding: 14px 8px;
   border-bottom: 1px solid #e4eaf2;
-}
-
-.transaction-row strong {
   color: var(--text);
 }
 
-.transaction-row small {
-  display: block;
-  margin-top: 4px;
+.recent-transaction-date,
+.recent-transaction-merchant {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.recent-transaction-category {
+  justify-self: start;
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.transaction-row .transaction-amount {
+  text-align: right;
+}
+
+@media (max-width: 700px) {
+  .recent-transactions-heading {
+    display: none;
+  }
+
+  .transaction-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 10px;
+  }
+
+  .recent-transaction-merchant {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 14px;
+  }
+
+  .transaction-row .transaction-amount {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .recent-transaction-category {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .recent-transaction-date {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 12px;
+    color: var(--secondary-text);
+    text-align: right;
+  }
 }
 
 .transaction-amount {
