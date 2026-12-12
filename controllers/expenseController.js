@@ -59,7 +59,7 @@ export async function updateExpense(req, res) {
     const expense = await Expense.findOneAndUpdate(
       { _id: expenseId, userId },
       { $set: updates },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
 
     if (!expense) {

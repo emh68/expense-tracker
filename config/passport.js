@@ -30,7 +30,7 @@ passport.use(
           { $set: { name, email }, $setOnInsert: { googleId } },
           {
             upsert: true,
-            new: true,
+            returnDocument: "after",
             runValidators: true,
             includeResultMetadata: true,
           },
