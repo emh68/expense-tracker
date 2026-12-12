@@ -18,13 +18,15 @@
                 <div>
                     <h1>Reports</h1>
                     <p>Understand your spending patterns over time.</p>
+                    <p id="report-selected-category">Category: All Categories</p>
                 </div>
                 <label for="report-period-top" class="visually-hidden">Reporting period</label>
                 <select id="report-period-top" class="report-select report-top-period">
                     <option value="week">This Week</option>
-                    <option value="month">This Month</option>
+                    <option value="month" selected>This Month</option>
                     <option value="3">Last 3 Months</option>
-                    <option value="6" selected>Last 6 Months</option>
+                    <option value="6">Last 6 Months</option>
+                    <option value="9">Last 9 Months</option>
                     <option value="12">Last 12 Months</option>
                 </select>
             </header>
@@ -35,22 +37,25 @@
                 <article class="summary-card">
                     <div class="summary-icon icon-blue"><i data-lucide="receipt-text"></i></div>
                     <div>
-                        <h2 id="report-total-label">6-Month Spending</h2>
+                        <h2 id="report-total-label">Monthly Spending</h2>
                         <p id="report-total">$0.00</p>
+                        <span id="report-total-change" class="summary-indicator"></span>
                     </div>
                 </article>
                 <article class="summary-card">
                     <div class="summary-icon icon-purple"><i data-lucide="calendar-days"></i></div>
                     <div>
-                        <h2 id="report-average-label">Monthly Average</h2>
+                        <h2 id="report-average-label">Daily Average</h2>
                         <p id="report-average">$0.00</p>
+                        <span id="report-average-change" class="summary-indicator"></span>
                     </div>
                 </article>
                 <article class="summary-card">
                     <div class="summary-icon icon-green"><i data-lucide="target"></i></div>
                     <div>
-                        <h2 id="report-highest-label">Highest Monthly Spending</h2>
+                        <h2 id="report-highest-label">Highest Weekly Spending</h2>
                         <p id="report-highest">$0.00</p>
+                        <span id="report-highest-change" class="summary-indicator"></span>
                     </div>
                 </article>
             </section>
@@ -140,9 +145,32 @@
 
             <section class="report-charts" aria-label="Spending charts">
                 <article class="dashboard-card report-chart-card">
+                    <h2>Spending by Category</h2>
+                    <div class="report-category-area">
+                        <div class="report-doughnut-area"><canvas id="report-category-chart" role="img"
+                                aria-label="Spending by category"></canvas></div>
+                        <div id="report-category-legend" class="report-legend"></div>
+                    </div>
+                </article>
+                <article class="dashboard-card report-chart-card">
                     <div class="card-heading">
                         <h2>Spending Trends</h2>
                         <span class="report-subtitle" id="report-date-range"></span>
+                    </div>
+                    <div id="report-target-summary" class="trend-target-summary" hidden>
+                        <div class="trend-target-item">
+                            <span>Spent to Date</span>
+                            <strong id="report-target-spent"></strong>
+                        </div>
+                        <div class="trend-target-item">
+                            <span>Target to Date</span>
+                            <strong id="report-target-budget"></strong>
+                        </div>
+                        <div class="trend-target-item">
+                            <span id="report-target-status"></span>
+                            <strong id="report-target-difference"></strong>
+                        </div>
+                        <p id="report-target-note" class="trend-target-note" hidden></p>
                     </div>
                     <div class="report-chart-area">
                         <canvas id="report-trends-chart" role="img" aria-label="Spending versus budget"></canvas>
@@ -157,14 +185,10 @@
                             <span id="report-budget-legend-label">Budget</span>
                         </span>
                     </div>
-                </article>
-                <article class="dashboard-card report-chart-card">
-                    <h2>Spending by Category</h2>
-                    <div class="report-category-area">
-                        <div class="report-doughnut-area"><canvas id="report-category-chart" role="img"
-                                aria-label="Spending by category"></canvas></div>
-                        <div id="report-category-legend" class="report-legend"></div>
-                    </div>
+                    <p id="report-budget-target-note" class="budget-gap-note" hidden></p>
+                    <p id="report-budget-gap-note" class="budget-gap-note" hidden>
+                        Dashed lines indicate periods without available budget information.
+                    </p>
                 </article>
             </section>
 
@@ -177,9 +201,10 @@
                     <label for="report-period">Reporting Period
                         <select id="report-period" class="report-select">
                             <option value="week">This Week</option>
-                            <option value="month">This Month</option>
+                            <option value="month" selected>This Month</option>
                             <option value="3">Last 3 Months</option>
-                            <option value="6" selected>Last 6 Months</option>
+                            <option value="6">Last 6 Months</option>
+                            <option value="9">Last 9 Months</option>
                             <option value="12">Last 12 Months</option>
                         </select>
                     </label>
