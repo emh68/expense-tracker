@@ -54,6 +54,89 @@
                     </div>
                 </article>
             </section>
+            <section class="dashboard-card ai-insights-card">
+                <div class="card-heading ai-insights-heading">
+                    <h2>
+                        <i data-lucide="sparkles"></i>
+                        AI Spending Insights
+                    </h2>
+                    <button type="button" id="generate-insights" class="ai-insights-button" disabled>
+                        Generate Insights
+                    </button>
+                </div>
+
+                <p class="ai-insights-description">
+                    Get personalized insights based on your spending, budgets, and selected reporting period.
+                </p>
+
+                <p id="ai-insights-period"></p>
+
+                <div id="ai-budget-summary" hidden>
+                    <div class="ai-summary-grid">
+                        <div class="ai-summary-item">
+                            <span>Total Spent</span>
+                            <strong id="ai-total-spent"></strong>
+                        </div>
+                        <div class="ai-summary-item">
+                            <span id="ai-budget-label">Budget</span>
+                            <strong id="ai-total-budget"></strong>
+                            <span id="ai-budget-detail"></span>
+                        </div>
+                        <div class="ai-summary-item">
+                            <span id="ai-budget-status-label">Budget Status</span>
+                            <strong id="ai-budget-status"></strong>
+                            <span id="ai-budget-status-detail"></span>
+                        </div>
+                    </div>
+
+                    <div id="ai-budget-progress" class="ai-progress-track">
+                        <div id="ai-budget-fill" class="ai-progress-fill"></div>
+                    </div>
+
+                    <p id="ai-budget-percentage"></p>
+                </div>
+
+                <p id="ai-status" role="status" aria-live="polite"></p>
+
+                <progress id="ai-download-progress" max="100" value="0" hidden></progress>
+
+                <div id="ai-insights-output" aria-live="polite" hidden>
+                    <div class="ai-insight">
+                        <div class="ai-insight-icon ai-icon-spending">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                        <div>
+                            <h3>Spending Patterns</h3>
+                            <p id="ai-spending-insight"></p>
+                        </div>
+                    </div>
+
+                    <div class="ai-insight">
+                        <div class="ai-insight-icon ai-icon-category">
+                            <i data-lucide="chart-pie"></i>
+                        </div>
+                        <div>
+                            <h3>Category Insights</h3>
+                            <p id="ai-category-insight"></p>
+                        </div>
+                    </div>
+
+                    <div class="ai-insight">
+                        <div class="ai-insight-icon ai-icon-recommendation">
+                            <i data-lucide="lightbulb"></i>
+                        </div>
+                        <div>
+                            <h3>Suggested Action</h3>
+                            <p id="ai-recommendation"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="ai-insights-disclaimer">
+                    Powered by Chrome Built-in AI. Analysis is generated locally on your
+                    device. AI-generated insights may contain errors.
+                </p>
+            </section>
 
             <section class="report-charts" aria-label="Spending charts">
                 <article class="dashboard-card report-chart-card">

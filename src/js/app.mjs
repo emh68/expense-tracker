@@ -1,3 +1,4 @@
+
 import {
   createIcons,
   House,
@@ -11,6 +12,9 @@ import {
   ReceiptText,
   Plus,
   LogOut,
+  Sparkles,
+  TrendingUp,
+  Lightbulb,
 } from "lucide";
 
 const authCheck = await fetch("/api/auth/me");
@@ -61,6 +65,9 @@ async function loadSidebar() {
         ReceiptText,
         Plus,
         LogOut,
+        Sparkles,
+        TrendingUp,
+        Lightbulb,
       },
     });
     // Log out and return to the login page.
