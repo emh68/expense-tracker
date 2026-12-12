@@ -1047,10 +1047,17 @@ body {
 
 .budget-card {
   padding: 22px;
+  min-width: 0;
+}
+
+.budget-table-scroll {
+  width: 100%;
+  overflow-x: auto;
 }
 
 .budget-table {
   width: 100%;
+  min-width: 560px;
   border-collapse: collapse;
 }
 
