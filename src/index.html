@@ -42,6 +42,7 @@
                     <div>
                         <h2>Monthly Spending</h2>
                         <p id="monthly-spending">$0.00</p>
+                        <small id="spending-change" class="summary-indicator"></small>
                     </div>
                 </article>
                 <article class="summary-card">
@@ -60,6 +61,7 @@
                     <div>
                         <h2>Remaining Budget</h2>
                         <p id="remaining-budget">—</p>
+                        <small id="budget-remaining-percent" class="summary-indicator"></small>
                     </div>
                 </article>
                 <article class="summary-card">
@@ -114,6 +116,14 @@
                     <div class="card-heading">
                         <h2>Monthly Budgets</h2>
                         <a href="/budgets/">Manage Budgets</a>
+                    </div>
+                    <div class="budget-sort">
+                        <label for="budget-sort">Sort By</label>
+                        <select id="budget-sort">
+                            <option value="percent" selected>Highest Percentage Used</option>
+                            <option value="budget">Largest Budget</option>
+                            <option value="spent">Highest Spending</option>
+                        </select>
                     </div>
                     <div id="budget-progress">
                         No budgets configured yet.

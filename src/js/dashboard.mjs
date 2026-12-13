@@ -33,7 +33,7 @@ export function renderCategoryChart(expenses, categories) {
   container.replaceChildren();
 
   const totals = spendingByCategory(expenses);
-  const entries = Object.entries(totals).filter(([, cents]) => cents > 0);
+  const entries = Object.entries(totals).filter(([, cents]) => cents > 0).sort((a, b) => b[1] - a[1]);
 
   if (entries.length === 0) {
     container.textContent = "No spending data this month.";
@@ -88,7 +88,7 @@ export function renderCategoryChart(expenses, categories) {
 
   const centerText = {
     id: "categoryCenterText",
-    afterDraw(chart) {
+    afterDatasetsDraw(chart) {
       const { ctx, chartArea } = chart;
       const x = (chartArea.left + chartArea.right) / 2;
       const y = (chartArea.top + chartArea.bottom) / 2;
@@ -123,6 +123,7 @@ export function renderCategoryChart(expenses, categories) {
       plugins: {
         legend: { display: false },
         tooltip: {
+          backgroundColor: "#172337",
           callbacks: {
             label: (context) => {
               const percent = ((context.parsed / totalCents) * 100).toFixed(1);
@@ -141,25 +142,40 @@ function setText(id, value) {
   if (element) element.textContent = value;
 }
 
-function makeTransactionRow(expense, categoryNames) {
+function makeTransactionRow(expense, categoryNames, categories) {
   const row = document.createElement("div");
   row.className = "transaction-row";
 
-  const details = document.createElement("div");
+  const date = document.createElement("span");
+  date.className = "recent-transaction-date";
+  const expenseDate = new Date(`${expense.expenseDate.slice(0, 10)}T12:00:00`);
+  date.textContent = expenseDate.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
   const merchant = document.createElement("strong");
+  merchant.className = "recent-transaction-merchant";
   merchant.textContent = expense.merchant;
-  const category = document.createElement("small");
-  category.textContent = `${categoryNames.get(expense.categoryId) || "Category"} · ${expense.expenseDate}`;
-  details.append(merchant, category);
+
+  const category = document.createElement("span");
+  category.className = "recent-transaction-category";
+  category.textContent = categoryNames.get(String(expense.categoryId)) || "Category";
+
+  const color = getCategoryColor(String(expense.categoryId), categories);
+  category.style.color = `color-mix(in srgb, ${color} 75%, black)`;
+  category.style.backgroundColor = color + "22";
 
   const amount = document.createElement("span");
   amount.className = "transaction-amount";
   amount.textContent = `-${formatCurrency(expense.amountCents)}`;
-  row.append(details, amount);
+
+  row.append(date, merchant, category, amount);
   return row;
 }
 
-function renderRecentTransactions(expenses, categoryNames) {
+function renderRecentTransactions(expenses, categoryNames, categories) {
   const container = document.getElementById("recent-transactions");
   if (!container) return;
   container.replaceChildren();
@@ -169,10 +185,23 @@ function renderRecentTransactions(expenses, categoryNames) {
     return;
   }
 
+  const heading = document.createElement("div");
+  heading.className = "recent-transactions-heading";
+
+  for (const label of ["Date", "Merchant", "Category", "Amount"]) {
+    const column = document.createElement("span");
+    column.textContent = label;
+    heading.append(column);
+  }
+
+  container.append(heading);
+
   const recent = [...expenses]
     .sort((a, b) => b.expenseDate.localeCompare(a.expenseDate))
-    .slice(0, 5);
-  recent.forEach((expense) => container.append(makeTransactionRow(expense, categoryNames)));
+    .slice(0, 10);
+
+  recent.forEach((expense) =>
+    container.append(makeTransactionRow(expense, categoryNames, categories)));
 }
 
 export function renderBudgets(budgets, categoryNames, categoryTotals, categories) {
@@ -180,7 +209,37 @@ export function renderBudgets(budgets, categoryNames, categoryTotals, categories
   if (!container) return;
   container.replaceChildren();
 
-  const categoryBudgets = budgets.filter((budget) => budget.categoryId != null);
+  const sortBy = document.getElementById("budget-sort")?.value || "percent";
+
+  // Sort category budgets according to the selected option.
+  const categoryBudgets = budgets
+    .filter((budget) => budget.categoryId != null)
+    .sort((a, b) => {
+      const spentA = categoryTotals[String(a.categoryId)] || 0;
+      const spentB = categoryTotals[String(b.categoryId)] || 0;
+
+      if (sortBy === "budget") {
+        return b.amountCents - a.amountCents;
+      }
+
+      if (sortBy === "spent") {
+        return spentB - spentA || b.amountCents - a.amountCents;
+      }
+
+      const percentA = a.amountCents > 0
+        ? spentA / a.amountCents
+        : spentA > 0 ? Infinity : 0;
+
+      const percentB = b.amountCents > 0
+        ? spentB / b.amountCents
+        : spentB > 0 ? Infinity : 0;
+
+      if (percentA !== percentB) {
+        return percentA > percentB ? -1 : 1;
+      }
+
+      return b.amountCents - a.amountCents;
+    });
 
   if (categoryBudgets.length === 0) {
     container.textContent = "No category budgets configured yet.";
@@ -222,7 +281,7 @@ export function renderBudgets(budgets, categoryNames, categoryTotals, categories
     const fill = document.createElement("div");
     fill.className = "budget-fill";
     fill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
-    fill.style.backgroundColor = getCategoryColor(categoryId, categories);
+    fill.style.backgroundColor = spent > budget.amountCents ? "var(--negative-amount)" : getCategoryColor(categoryId, categories);
 
     track.append(fill);
 
@@ -233,11 +292,75 @@ export function renderBudgets(budgets, categoryNames, categoryTotals, categories
       percentage.classList.add("over-budget");
     }
 
-    row.append(details, track, percentage);
+    const progress = document.createElement("div");
+    progress.className = "budget-progress-line";
+    progress.append(track, percentage);
+
+    row.append(details, progress);
     container.append(row);
   }
 }
 
+// Compare spending with the previous calendar month.
+function renderSpendingChange(expenses, month, spent) {
+  const indicator = document.getElementById("spending-change");
+  if (!indicator) return;
+
+  indicator.classList.remove("positive", "negative");
+  indicator.textContent = "";
+
+  const [year, monthNumber] = month.split("-").map(Number);
+  const previousDate = new Date(year, monthNumber - 2, 1);
+  const previousMonth = `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, "0")}`;
+
+  const previousSpent = spendingCents(expensesForMonth(expenses, previousMonth));
+
+  if (previousSpent <= 0) {
+    indicator.textContent = "No prior spending comparison";
+    return;
+  }
+
+  const change = ((spent - previousSpent) / previousSpent) * 100;
+
+  if (change > 0) {
+    indicator.textContent = `▲ +${change.toFixed(1)}% vs. prior month`;
+    indicator.classList.add("negative");
+  } else if (change < 0) {
+    indicator.textContent = `▼ −${Math.abs(change).toFixed(1)}% vs. prior month`;
+    indicator.classList.add("positive");
+  } else {
+    indicator.textContent = "No change vs. prior month";
+  }
+}
+
+// Display the percentage of the monthly budget remaining.
+function renderBudgetRemainingPercent(overallBudget, spent) {
+  const indicator = document.getElementById("budget-remaining-percent");
+  if (!indicator) return;
+  const remainingAmount = document.getElementById("remaining-budget");
+  remainingAmount?.classList.toggle(
+    "over-budget",
+    Boolean(overallBudget && spent > overallBudget.amountCents)
+  );
+
+  indicator.classList.remove("positive", "negative");
+  indicator.textContent = "";
+
+  if (!overallBudget || overallBudget.amountCents <= 0) return;
+
+  const remaining = overallBudget.amountCents - spent;
+  const percent = Math.abs(remaining / overallBudget.amountCents) * 100;
+
+  if (remaining < 0) {
+    indicator.textContent = `${percent.toFixed(1)}% over budget`;
+    indicator.classList.add("negative");
+  } else if (remaining > 0) {
+    indicator.textContent = `${percent.toFixed(1)}% remaining`;
+    indicator.classList.add("positive");
+  } else {
+    indicator.textContent = "0.0% remaining";
+  }
+}
 
 function renderDashboard(expenses, budgets, categories, month) {
   const monthly = expensesForMonth(expenses, month);
@@ -251,9 +374,17 @@ function renderDashboard(expenses, budgets, categories, month) {
   setText("monthly-budget", overallBudget ? formatCurrency(overallBudget.amountCents) : "Not set");
   setText("remaining-budget", overallBudget ? formatCurrency(overallBudget.amountCents - spent) : "—");
   setText("transaction-count", String(monthly.length));
-
-  renderRecentTransactions(monthly, categoryNames);
+  renderSpendingChange(expenses, month, spent);
+  renderBudgetRemainingPercent(overallBudget, spent);
+  renderRecentTransactions(monthly, categoryNames, categories);
   renderBudgets(monthlyBudgets, categoryNames, categoryTotals, categories);
+
+  const budgetSort = document.getElementById("budget-sort");
+  if (budgetSort) {
+    budgetSort.onchange = () => {
+      renderBudgets(monthlyBudgets, categoryNames, categoryTotals, categories);
+    };
+  }
 
   renderCategoryChart(monthly, categories);
 }
@@ -340,6 +471,8 @@ async function loadDashboard() {
     setText("monthly-budget", "Unavailable");
     setText("remaining-budget", "—");
     setText("transaction-count", "—");
+    setText("spending-change", "");
+    setText("budget-remaining-percent", "");
     setText("category-chart", "Dashboard data is unavailable until the API is connected.");
     setText("trends-chart", "Dashboard data is unavailable until the API is connected.");
     setText("recent-transactions", "Unable to load transactions.");

@@ -46,18 +46,22 @@ function monthName(date) {
   return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
 
-function getBuckets(period) {
+function getBuckets(period, includeFuture = false) {
   const today = new Date();
   const current = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const buckets = [];
+  const weekStart = typeof localStorage !== "undefined" && localStorage.getItem("weekStart") === "sunday" ? 0 : 1;
 
   if (period === "week") {
-    const monday = new Date(current);
-    monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+    const firstDay = new Date(current);
+    firstDay.setDate(current.getDate() - (current.getDay() - weekStart + 7) % 7);
+    const lastDay = new Date(firstDay);
+    lastDay.setDate(firstDay.getDate() + 6);
+    const last = includeFuture ? lastDay : current;
 
-    for (const date = new Date(monday); date <= current; date.setDate(date.getDate() + 1)) {
+    for (const date = new Date(firstDay); date <= last; date.setDate(date.getDate() + 1)) {
       buckets.push({
-        label: date.toLocaleDateString("en-US", { weekday: "short", day: "numeric" }),
+        label: `${date.toLocaleDateString("en-US", { weekday: "short" })} ${date.getDate()}`,
         fullLabel: date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
         start: dateKey(date),
         end: dateKey(date),
@@ -66,14 +70,20 @@ function getBuckets(period) {
     }
   } else if (period === "month") {
     const first = new Date(current.getFullYear(), current.getMonth(), 1);
+    const last = includeFuture
+      ? new Date(current.getFullYear(), current.getMonth() + 1, 0)
+      : current;
 
-    for (const start = new Date(first); start <= current;) {
+    for (const start = new Date(first); start <= last;) {
       const end = new Date(start);
-      end.setDate(start.getDate() + (6 - (start.getDay() + 6) % 7));
-      if (end > current) end.setTime(current.getTime());
+      const daysToWeekEnd = 6 - (start.getDay() - weekStart + 7) % 7;
+      end.setDate(start.getDate() + daysToWeekEnd);
+      if (end > last) end.setTime(last.getTime());
 
       buckets.push({
-        label: `${start.getDate()}–${end.getDate()}`,
+        label: start.getDate() === end.getDate()
+          ? `${start.toLocaleDateString("en-US", { month: "short" })} ${start.getDate()}`
+          : `${start.toLocaleDateString("en-US", { month: "short" })} ${start.getDate()}–${end.getDate()}`,
         fullLabel: `${start.toLocaleDateString("en-US", { month: "short", day: "numeric" })}–${end.getDate()}, ${end.getFullYear()}`,
         start: dateKey(start),
         end: dateKey(end),
@@ -180,65 +190,303 @@ function getRows(buckets, currentExpenses) {
   });
 }
 
+function getPreviousSpending(buckets, period) {
+  const start = new Date(`${buckets[0].start}T12:00:00`);
+  const end = new Date(start);
+  end.setDate(end.getDate() - 1);
+
+  if (period === "week") {
+    start.setDate(start.getDate() - 7);
+  } else {
+    const months = period === "month" ? 1 : Number(period);
+    start.setMonth(start.getMonth() - months);
+  }
+
+  const previousExpenses = selectedExpenses([{
+    start: dateKey(start),
+    end: dateKey(end),
+  }]);
+
+  return previousExpenses.reduce((sum, expense) =>
+    sum + expense.amountCents, 0);
+}
+
+function renderSpendingChange(total, previous, period) {
+  const indicator = document.getElementById("report-total-change");
+
+  indicator.classList.remove("positive", "negative");
+
+  if (previous <= 0) {
+    indicator.textContent = "No prior spending comparison";
+    return;
+  }
+
+  const change = (total - previous) / previous * 100;
+  const label = period === "week" ? "prior week" :
+    period === "month" ? "prior month" : "prior period";
+
+  indicator.classList.toggle("positive", change < 0);
+  indicator.classList.toggle("negative", change > 0);
+
+  if (change === 0) {
+    indicator.textContent = `0.0% vs. ${label}`;
+  } else {
+    indicator.textContent =
+      `${change > 0 ? "▲ +" : "▼ −"}${Math.abs(change).toFixed(1)}% vs. ${label}`;
+  }
+}
+
+function renderBudgetComparison(amountId, indicatorId, spent, target, label) {
+  const amount = document.getElementById(amountId);
+  const indicator = document.getElementById(indicatorId);
+
+  amount.classList.remove("over-budget");
+  indicator.classList.remove("positive", "negative");
+  indicator.textContent = "";
+
+  if (compareSelect.value !== "budget") return;
+
+  if (target === null) {
+    indicator.textContent = "Budget comparison unavailable";
+    return;
+  }
+
+  const difference = spent - target;
+
+  amount.classList.toggle("over-budget", difference > 0);
+  indicator.classList.toggle("negative", difference > 0);
+  indicator.classList.toggle("positive", difference < 0);
+
+  if (difference === 0) {
+    indicator.textContent = `On ${label}`;
+  } else if (target <= 0) {
+    indicator.textContent = `Above ${label}`;
+  } else {
+    const percent = Math.abs(difference / target * 100).toFixed(1);
+
+    indicator.textContent = difference > 0
+      ? `▲ ${percent}% above ${label}`
+      : `▼ ${percent}% below ${label}`;
+  }
+}
+
 function renderCards(rows, currentExpenses, buckets) {
   const period = periodSelect.value;
   const total = currentExpenses.reduce((sum, expense) => sum + expense.amountCents, 0);
   const monthly = !["week", "month"].includes(period);
+
   const numberOfDays = rows.reduce((days, row, index) => {
     const start = new Date(`${buckets[index].start}T12:00:00`);
     const end = new Date(`${buckets[index].end}T12:00:00`);
     return days + Math.round((end - start) / 86400000) + 1;
   }, 0);
-  const divisor = monthly ? rows.length : numberOfDays;
-  const highest = Math.max(0, ...rows.map((row) => row.spent));
 
-  setText("report-total-label", monthly ? `${period}-Month Spending` : "Period Spending");
+  const divisor = monthly ? rows.length : numberOfDays;
+  const average = total / Math.max(1, divisor);
+  const highest = rows.reduce((max, row) =>
+    row.spent > max.spent ? row : max);
+
+  setText("report-total-label", monthly ? `${period}-Month Spending` :
+    period === "week" ? "Weekly Spending" : "Monthly Spending");
+
   setText("report-average-label", monthly ? "Monthly Average" : "Daily Average");
+
   setText("report-highest-label", monthly ? "Highest Monthly Spending" :
     period === "week" ? "Highest Daily Spending" : "Highest Weekly Spending");
+
   setText("report-total", formatCurrency(total));
-  setText("report-average", formatCurrency(Math.round(total / Math.max(1, divisor))));
-  setText("report-highest", formatCurrency(highest));
+  setText("report-average", formatCurrency(Math.round(average)));
+  setText("report-highest", formatCurrency(highest.spent));
+
+  const previous = getPreviousSpending(buckets, period);
+  renderSpendingChange(total, previous, period);
+
+  const totalBudget = monthly
+    ? rows.every((row) => row.budget !== null)
+      ? rows.reduce((sum, row) => sum + row.budget, 0)
+      : null
+    : budgetForBucket({
+        start: buckets[0].start,
+        end: buckets[buckets.length - 1].end,
+        monthly: false,
+      }, categorySelect.value);
+
+  const averageBudget = totalBudget === null
+    ? null
+    : totalBudget / Math.max(1, divisor);
+
+  renderBudgetComparison(
+    "report-average",
+    "report-average-change",
+    average,
+    averageBudget,
+    monthly ? "monthly target" : "daily target"
+  );
+
+  renderBudgetComparison(
+    "report-highest",
+    "report-highest-change",
+    highest.spent,
+    highest.budget,
+    monthly ? "monthly target" :
+      period === "week" ? "daily target" : "weekly target"
+  );
+}
+
+function renderTargetSummary(rows, buckets) {
+  const period = periodSelect.value;
+  const summary = document.getElementById("report-target-summary");
+
+  summary.hidden = compareSelect.value !== "budget" ||
+    !["week", "month"].includes(period);
+
+  if (summary.hidden) return;
+
+  const spent = rows.reduce((sum, row) => sum + row.spent, 0);
+
+  const target = budgetForBucket({
+    start: buckets[0].start,
+    end: buckets[buckets.length - 1].end,
+    monthly: false,
+  }, categorySelect.value);
+
+  const difference = document.getElementById("report-target-difference");
+  const note = document.getElementById("report-target-note");
+
+  difference.classList.remove("positive", "negative");
+
+  setText("report-target-spent", formatCurrency(spent));
+  note.hidden = target !== null;
+
+  if (target === null) {
+    setText("report-target-budget", "Unavailable");
+    setText("report-target-status", "Difference");
+    difference.textContent = "—";
+    note.textContent = "A budget is required for all elapsed dates to calculate your spending target.";
+    return;
+  }
+
+  const remaining = target - spent;
+
+  setText("report-target-budget", formatCurrency(target));
+  setText("report-target-status", remaining < 0
+    ? "Above Target"
+    : remaining > 0 ? "Below Target" : "On Target");
+
+  difference.textContent = formatCurrency(Math.abs(remaining));
+  difference.classList.toggle("positive", remaining > 0);
+  difference.classList.toggle("negative", remaining < 0);
 }
 
 function renderTrends(rows) {
   if (trendChart) trendChart.destroy();
   const showBudget = compareSelect.value === "budget";
   const hasBudget = showBudget && rows.some((row) => row.budget !== null);
+  const period = periodSelect.value;
+  const budgetLabel = period === "week"
+    ? "Daily Budget Target"
+    : period === "month"
+      ? "Weekly Budget Target"
+      : "Budget";
+
+  const firstBudget = rows.findIndex((row) => row.budget !== null);
+  const lastBudget = rows.findLastIndex((row) => row.budget !== null);
+
+  const hasBudgetGap = hasBudget && firstBudget !== -1 && rows.slice(firstBudget, lastBudget + 1).some((row) => row.budget === null);
+  document.getElementById("report-budget-gap-note").hidden = !hasBudgetGap;
+  const targetNote = document.getElementById("report-budget-target-note");
+
+  targetNote.hidden = !hasBudget ||
+    !["week", "month"].includes(period);
+
+  targetNote.textContent = period === "week"
+    ? "Daily targets are calculated by dividing the monthly budget by the number of days in the month."
+    : "Weekly targets are calculated from the daily budget allocation for each date range.";
 
   document.getElementById("report-budget-legend").style.display = hasBudget ? "inline-flex" : "none";
-  document.getElementById("report-budget-legend-label").textContent =
-    ["week", "month"].includes(periodSelect.value) ? "Budget Pace" : "Budget";
+  document.getElementById("report-budget-legend-label").textContent = budgetLabel;
 
   const datasets = [{
     type: "bar",
     label: "Spending",
-    data: rows.map((row) => row.spent / 100),
+    data: rows.map((row) => row.spent === null ? null : row.spent / 100),
     backgroundColor: "#9333ea",
     borderRadius: 4,
     maxBarThickness: 44,
+    order: 2,
   }];
 
   if (hasBudget) {
     datasets.push({
       type: "line",
-      label: ["week", "month"].includes(periodSelect.value) ? "Budget Pace" : "Budget",
+      label: budgetLabel,
       data: rows.map((row) => row.budget === null ? null : row.budget / 100),
       borderColor: "#1d4ed8",
       backgroundColor: "#ffffff",
       pointRadius: 4,
       pointBorderWidth: 2,
       tension: 0,
-      spanGaps: false,
+      order: 1,
+      spanGaps: true,
+      segment: {
+        borderDash: (context) =>
+          rows.slice(context.p0DataIndex, context.p1DataIndex + 1)
+            .some((row) => row.budget === null)
+            ? [6, 5]
+            : [],
+      },
     });
   }
+
+  const spendingLabels = {
+    id: "reportSpendingLabels",
+    afterDatasetsDraw(chart) {
+      const { ctx, chartArea } = chart;
+      const bars = chart.getDatasetMeta(0).data;
+      const styles = getComputedStyle(document.documentElement);
+      const fontFamily = getComputedStyle(document.body).fontFamily;
+      const showAll = rows.length <= 7 && chartArea.width >= 520;
+      const lastSpending = rows.findLastIndex((row) => row.spent > 0);
+
+      ctx.save();
+      ctx.font = `600 11px ${fontFamily}`;
+      ctx.fillStyle = styles.getPropertyValue("--trend-spending").trim();
+      ctx.strokeStyle = styles.getPropertyValue("--white").trim();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.lineWidth = 3;
+      ctx.lineJoin = "round";
+
+      bars.forEach((bar, index) => {
+        if (!showAll && index !== lastSpending) return;
+        if (!rows[index].spent) return;
+
+        const label = formatCurrency(rows[index].spent);
+        const halfWidth = ctx.measureText(label).width / 2;
+        const x = Math.max(chartArea.left + halfWidth,
+          Math.min(bar.x, chartArea.right - halfWidth));
+        const y = bar.y - 8;
+
+        ctx.strokeText(label, x, y);
+        ctx.fillText(label, x, y);
+      });
+
+      ctx.restore();
+    },
+  };
 
   trendChart = new Chart(document.getElementById("report-trends-chart"), {
     type: "bar",
     data: { labels: rows.map((row) => row.shortLabel), datasets },
+    plugins: [spendingLabels],
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: {
+        padding: {
+          top: 20,
+        },
+      },
       interaction: { mode: "index", intersect: false },
       plugins: {
         legend: { display: false },
@@ -250,7 +498,20 @@ function renderTrends(rows) {
         },
       },
       scales: {
-        x: { grid: { display: false } },
+        x: {
+          grid: { display: false },
+          ticks: {
+            callback: function (value) {
+              const label = this.getLabelForValue(value);
+
+              if (period === "month" && this.chart.width < 450) {
+                return label.split(" ");
+              }
+
+              return label;
+            },
+          },
+        },
         y: {
           beginAtZero: true,
           ticks: {
@@ -292,25 +553,40 @@ function renderCategories(currentExpenses) {
     const name = document.createElement("span");
     name.className = "report-legend-name";
     name.textContent = category?.name || "Unknown";
+    const percent = document.createElement("span");
+    percent.className = "report-legend-percent";
+    percent.textContent = `${total ? (cents / total * 100).toFixed(1) : "0.0"}%`;
     const amount = document.createElement("span");
     amount.className = "report-legend-amount";
-    amount.textContent = `${total ? (cents / total * 100).toFixed(1) : "0.0"}% · ${formatCurrency(cents)}`;
-    row.append(color, name, amount);
+    amount.textContent = formatCurrency(cents);
+
+    row.append(color, name, percent, amount);
     legend.append(row);
   }
 
   const centerLabel = {
     id: "reportCenterLabel",
-    afterDraw(chart) {
+    afterDatasetsDraw(chart) {
       const { ctx, chartArea } = chart;
       if (total === 0) return;
+
+      const x = (chartArea.left + chartArea.right) / 2;
+      const y = (chartArea.top + chartArea.bottom) / 2;
+      const styles = getComputedStyle(document.documentElement);
+      const fontFamily = getComputedStyle(document.body).fontFamily;
+
       ctx.save();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "bold 17px Arial";
-      ctx.fillStyle = "#1e293b";
-      ctx.fillText(formatCurrency(total), (chartArea.left + chartArea.right) / 2,
-        (chartArea.top + chartArea.bottom) / 2);
+
+      ctx.font = `700 18px ${fontFamily}`;
+      ctx.fillStyle = styles.getPropertyValue("--text").trim();
+      ctx.fillText(formatCurrency(total), x, y - 6);
+
+      ctx.font = `400 12px ${fontFamily}`;
+      ctx.fillStyle = styles.getPropertyValue("--secondary-text").trim();
+      ctx.fillText("Total", x, y + 18);
+
       ctx.restore();
     },
   };
@@ -328,11 +604,20 @@ function renderCategories(currentExpenses) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: "65%",
+      cutout: "64%",
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { label: (context) =>
-          `${context.label}: ${formatCurrency(Math.round(context.parsed * 100))}` } },
+        tooltip: {
+          backgroundColor: "#172337",
+          callbacks: {
+            label: (context) => {
+              const cents = Math.round(context.parsed * 100);
+              const percent = total ? (cents / total * 100).toFixed(1) : "0.0";
+
+              return `${formatCurrency(cents)} (${percent}%)`;
+            },
+          },
+        },
       },
     },
     plugins: [centerLabel],
@@ -477,13 +762,29 @@ function buildInsightsData(rows, currentExpenses, buckets) {
 
 function renderReports() {
   if (!reportsReady) return;
+  const categoryName = categorySelect.selectedOptions[0]?.textContent || "All Categories";
+  setText("report-selected-category", `Category: ${categoryName}`);
 
   const buckets = getBuckets(periodSelect.value);
   const currentExpenses = selectedExpenses(buckets);
   reportRows = getRows(buckets, currentExpenses);
-  setText("report-date-range", `${buckets[0].fullLabel} – ${buckets[buckets.length - 1].fullLabel}`);
   renderCards(reportRows, currentExpenses, buckets);
-  renderTrends(reportRows);
+  renderTargetSummary(reportRows, buckets);
+  const chartBuckets = getBuckets(periodSelect.value, true);
+  const start = new Date(`${chartBuckets[0].start}T12:00:00`);
+  const end = new Date(`${chartBuckets[chartBuckets.length - 1].end}T12:00:00`);
+  const dateOptions = { month: "short", day: "numeric", year: "numeric" };
+
+  setText("report-date-range",
+    `${start.toLocaleDateString("en-US", dateOptions)} – ${end.toLocaleDateString("en-US", dateOptions)}`);
+  const today = dateKey(new Date());
+
+  const chartRows = getRows(chartBuckets, currentExpenses).map((row, index) => ({
+    ...row,
+    spent: chartBuckets[index].start > today ? null : row.spent,
+  }));
+
+  renderTrends(chartRows);
   renderCategories(currentExpenses);
   renderTable(reportRows);
 
@@ -521,7 +822,7 @@ async function loadReports() {
     budgetsByMonth = new Map();
     missingBudgetMonths = new Set();
 
-    const months = monthsForBuckets(getBuckets(periodSelect.value));
+    const months = monthsForBuckets(getBuckets(periodSelect.value, true));
     for (const month of months) {
       try {
         budgetsByMonth.set(month, await getBudgets(month));
@@ -566,7 +867,7 @@ function exportReport() {
 
   const csv = lines.map((line) => line.map((value) =>
     `"${String(value).replaceAll("\"", "\"\"")}"`).join(",")).join("\r\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -601,8 +902,7 @@ function buildInsightOptions(report) {
   // Identify spending patterns within the selected reporting period.
   const periods = report.spendingByPeriod;
   const activePeriods = periods.filter((row) => row.transactions > 0).length;
-  const highest = periods.reduce((max, row) =>
-    row.spending > max.spending ? row : max);
+  const highest = periods.reduce((max, row) => row.spending > max.spending ? row : max);
 
   spending.peak = `${scope} was highest in ${highest.period} at ${money(highest.spending)}.`;
 
@@ -610,7 +910,7 @@ function buildInsightOptions(report) {
     spending.frequency = `${scope} was recorded in ${activePeriods} of ${periods.length} ${report.periodUnit} in the selected report.`;
 
     if (report.totalSpent > 0 && highest.spending >= 0 && highest.spending <= report.totalSpent) {
-            spending.concentration = `${highest.period} accounted for ${share(highest.spending, report.totalSpent)}% of ${report.categorySelected ? scope : "recorded spending"}, totaling ${money(highest.spending)}.`;
+      spending.concentration = `${highest.period} accounted for ${share(highest.spending, report.totalSpent)}% of ${report.categorySelected ? scope : "recorded spending"}, totaling ${money(highest.spending)}.`;
     }
 
     recommendation.peak = `Review the expenses recorded in ${highest.period} to help plan for similar costs.`;
@@ -624,7 +924,7 @@ function buildInsightOptions(report) {
     categories.selected = `${report.categoryFilter} had ${count} ${count === 1 ? "transaction" : "transactions"} totaling ${money(report.totalSpent)} during the selected period.`;
 
     if (report.overallSpent > 0 && report.totalSpent >= 0 && report.totalSpent <= report.overallSpent) {
-            categories.share = `${report.categoryFilter} accounted for ${share(report.totalSpent, report.overallSpent)}% of the ${money(report.overallSpent)} in overall recorded spending during the selected period.`;
+      categories.share = `${report.categoryFilter} accounted for ${share(report.totalSpent, report.overallSpent)}% of the ${money(report.overallSpent)} in overall recorded spending during the selected period.`;
     }
 
     if (count > 1) {
