@@ -1047,10 +1047,17 @@ body {
 
 .budget-card {
   padding: 22px;
+  min-width: 0;
+}
+
+.budget-table-scroll {
+  width: 100%;
+  overflow-x: auto;
 }
 
 .budget-table {
   width: 100%;
+  min-width: 560px;
   border-collapse: collapse;
 }
 
@@ -1120,6 +1127,10 @@ body {
   gap: 10px;
 }
 
+.budget-form > div[hidden] {
+  display: none;
+}
+
 .budget-dialog {
   position: relative;
 }
@@ -1155,10 +1166,16 @@ body {
   font-size: 14px;
 }
 
-.budget-form-actions {
-  display: flex;
+.budget-form > .budget-form-actions {
+  flex-direction: row;
   justify-content: flex-end;
   gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .budget-form > .budget-form-actions {
+    flex-direction: column-reverse;
+  }
 }
 
 .budget-form-actions button {

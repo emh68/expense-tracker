@@ -72,7 +72,7 @@ export async function updateBudget(req, res) {
     const budget = await Budget.findOneAndUpdate(
       { _id: budgetId, userId },
       { $set: updates },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
 
     if (!budget) {

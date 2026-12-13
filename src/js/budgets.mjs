@@ -218,6 +218,36 @@ async function openBudgetDialog(budget = null) {
   dialog.showModal();
 }
 
+// Returns an error message if saving this amount would make the category
+// budgets add up to more than the overall budget, otherwise null.
+async function checkBudgetLimit(amountCents, isOverall) {
+  const budgets = await getBudgets(monthPicker.value);
+  const overall = budgets.find((b) => b.categoryId === null);
+
+  // Sum of category budgets, leaving out the one being edited (it's being replaced).
+  const otherCategoriesTotal = budgets
+    .filter((b) => b.categoryId !== null && b._id !== editingBudget?._id)
+    .reduce((sum, b) => sum + b.amountCents, 0);
+
+  if (isOverall) {
+    // Lowering the overall budget below what categories already use.
+    if (amountCents < otherCategoriesTotal) {
+      return `Overall budget can't be less than your category budgets (${formatCurrency(otherCategoriesTotal)}).`;
+    }
+    return null;
+  }
+
+  if (!overall) {
+    return "Set an overall monthly budget before adding category budgets.";
+  }
+
+  const available = overall.amountCents - otherCategoriesTotal;
+  if (amountCents > available) {
+    return `This would exceed your overall budget. You have ${formatCurrency(Math.max(available, 0))} left to assign.`;
+  }
+  return null;
+}
+
 function initBudgetForm() {
   document
     .getElementById("add-budget-btn")
@@ -236,6 +266,16 @@ function initBudgetForm() {
 
     try {
       const amountCents = dollarsToCents(amountInput.value);
+
+      // Block budgets that push the category total past the overall budget.
+      const isOverall = editingBudget
+        ? editingBudget.categoryId === null
+        : !select.value;
+      const limitError = await checkBudgetLimit(amountCents, isOverall);
+      if (limitError) {
+        errorText.textContent = limitError;
+        return;
+      }
 
       // Work out which category this budget belongs to.
       let categoryId = select.value || null;

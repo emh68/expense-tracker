@@ -72,7 +72,7 @@ export async function updateCategory(req, res) {
     const category = await Category.findOneAndUpdate(
       { _id: categoryId, userId },
       { $set: updates },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
 
     if (!category) {
