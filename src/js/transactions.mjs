@@ -24,6 +24,8 @@ const searchInput = document.getElementById("searchInput");
 const filterCategory = document.getElementById("filterCategory");
 const dateRange = document.getElementById("dateRange");
 const sortBy = document.getElementById("sortBy");
+const filterToggle = document.getElementById("filtersToggle");
+const wrapper = document.getElementById("extraFilters");
 
 let editingId = null;
 let allExpenses = [];
@@ -43,6 +45,11 @@ function stopEditing() {
   cancelEdit.hidden = true;
   submitButton.textContent = "+ Add Expense";
 }
+
+filterToggle.addEventListener("click", () => {
+  const isOn = wrapper.classList.toggle("is-open");
+  filterToggle.setAttribute("aria-expanded", isOn);
+});
 
 async function showCategories() {
   try {
@@ -246,7 +253,10 @@ searchInput.addEventListener("input", renderHistory);
 filterCategory.addEventListener("change", renderHistory);
 dateRange.addEventListener("change", renderHistory);
 sortBy.addEventListener("change", renderHistory);
-cancelEdit.addEventListener("click", stopEditing);
+cancelEdit.addEventListener("click", () => {
+  stopEditing();
+  formMessage.textContent = "";
+});
 
 async function showHistory() {
   try {
